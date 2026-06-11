@@ -1,0 +1,200 @@
+---
+title: "Signal Relay: Briefing Engine and Frequency Registry"
+sidebarTitle: "Signal Relay"
+description: "Generate wealth, health, and strategy briefings, push them to Samsung Briefing, and sync external asset data using SparkSeedAI's Signal Relay."
+---
+
+The Signal Relay is SparkSeedAI's universal briefing engine. It distills live hive intelligence — market coherence spikes, biometric readings, and strategic roll results — into concise, actionable briefs that you can read at a glance or push directly to Samsung Briefing and Bixby Routines. Every brief is tagged with a source archetype (`[MONK]`, `[HIVE]`, or `[LUCK]`) so you know at a glance which part of the hive generated it.
+
+## Generating a brief
+
+Call `SignalRelay.generateBrief(category)` with one of three category strings to pull the current brief for that signal domain.
+
+### Parameters
+
+<ParamField path="category" type="'wealth' | 'health' | 'strategy'" required>
+  The signal domain to generate a brief for. Must be exactly one of the three supported string literals.
+</ParamField>
+
+### Brief categories
+
+<Tabs>
+  <Tab title="wealth">
+    The wealth brief is tagged `[MONK]` and surfaces market coherence events and probability odds from connected intelligence feeds.
+
+    ```typescript
+    import { SignalRelay } from './lib/signal-relay';
+
+    const brief = SignalRelay.generateBrief('wealth');
+    // "[MONK] Polymarket Alert: BTC Coherence Spike. Odds 17/20."
+    ```
+  </Tab>
+
+  <Tab title="health">
+    The health brief is tagged `[HIVE]` and reports on biometric signals from your node's health sensors, including heart rate variability and recommended recovery actions.
+
+    ```typescript
+    import { SignalRelay } from './lib/signal-relay';
+
+    const brief = SignalRelay.generateBrief('health');
+    // "[HIVE] Heart Rate Variability stable. Time for 5-min box breathing."
+    ```
+  </Tab>
+
+  <Tab title="strategy">
+    The strategy brief is tagged `[LUCK]` and delivers a D20 strategy roll result with a recommended posture for the current session.
+
+    ```typescript
+    import { SignalRelay } from './lib/signal-relay';
+
+    const brief = SignalRelay.generateBrief('strategy');
+    // "[LUCK] D20 Strategy Roll: 14. Passive accumulation advised."
+    ```
+  </Tab>
+</Tabs>
+
+## Pushing a brief to Samsung Briefing
+
+After generating a brief, use `SignalRelay.pushToSamsung(brief)` to sync it with the Samsung Briefing API. This makes your hive intelligence available inside Samsung Briefing and Bixby Routines on any connected device.
+
+<ParamField path="brief" type="string" required>
+  The brief string to sync. Pass the return value of `generateBrief()` directly.
+</ParamField>
+
+```typescript
+import { SignalRelay } from './lib/signal-relay';
+
+const brief = SignalRelay.generateBrief('wealth');
+await SignalRelay.pushToSamsung(brief);
+// [SIGNAL] Syncing with Samsung Briefing API: [MONK] Polymarket Alert: BTC Coherence Spike. Odds 17/20.
+```
+
+<Tip>
+  You can chain all three categories into a single morning briefing push by calling `generateBrief()` once per domain and awaiting each `pushToSamsung()` call in sequence.
+</Tip>
+
+```typescript
+import { SignalRelay } from './lib/signal-relay';
+
+const categories = ['wealth', 'health', 'strategy'] as const;
+
+for (const category of categories) {
+  const brief = SignalRelay.generateBrief(category);
+  await SignalRelay.pushToSamsung(brief);
+}
+```
+
+## The SIGNALS frequency registry
+
+The `SIGNALS` constant defines the three transmission frequencies the hive uses to route messages. Import `SIGNALS` and the `SignalType` helper to work with frequencies in a type-safe way.
+
+```typescript
+import { SIGNALS, SignalType } from './signals';
+```
+
+### Frequency definitions
+
+<Tabs>
+  <Tab title="THETA">
+    Low-frequency deep sync used for long-term Vault storage. Operates in the 4–8 Hz band and is prioritized for persistent, high-integrity writes.
+
+    ```typescript
+    const theta = SIGNALS.THETA;
+    // { frequency: "4-8Hz", priority: "Deep_Sync", description: "Used for long-term Vault storage." }
+    ```
+  </Tab>
+
+  <Tab title="WLAN">
+    Standard local mesh frequency for decentralized node-to-node communication. Operates on 2.4 GHz and 5 GHz bands.
+
+    ```typescript
+    const wlan = SIGNALS.WLAN;
+    // { frequency: "2.4/5GHz", priority: "Local_Mesh", description: "Local decentralized communication." }
+    ```
+  </Tab>
+
+  <Tab title="NCS_PRIORITY">
+    Ultra-high-priority channel reserved for immediate Shadow Protocol alerts. Use this frequency only for critical interrupts that require instant hive-wide attention.
+
+    ```typescript
+    const ncs = SIGNALS.NCS_PRIORITY;
+    // { frequency: "Ultra-High", priority: "CRITICAL", description: "Immediate Shadow Protocol alerts." }
+    ```
+
+    <Warning>
+      `NCS_PRIORITY` is a critical-priority channel. Routing non-urgent messages through this frequency can interfere with Shadow Protocol alert delivery across the mesh.
+    </Warning>
+  </Tab>
+</Tabs>
+
+### Using SignalType
+
+Use the `SignalType` union to type any variable or parameter that accepts a frequency key:
+
+```typescript
+import { SIGNALS, SignalType } from './signals';
+
+function describeFrequency(signal: SignalType): string {
+  return SIGNALS[signal].description;
+}
+
+console.log(describeFrequency('THETA'));
+// "Used for long-term Vault storage."
+```
+
+### All frequency properties
+
+<ResponseField name="frequency" type="string">
+  The operating frequency band for this signal type (e.g., `"4-8Hz"`, `"2.4/5GHz"`, `"Ultra-High"`).
+</ResponseField>
+
+<ResponseField name="priority" type="string">
+  The routing priority label — `"Deep_Sync"`, `"Local_Mesh"`, or `"CRITICAL"`.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  A plain-language description of what this frequency is used for.
+</ResponseField>
+
+## Syncing external asset data
+
+Use `AssetSynchronizer.syncWithSheet(sheetId)` to pull live asset data from an external sheet into the hive. This is useful for keeping your Abundance Engine scans grounded in real portfolio data.
+
+```typescript
+import { AssetSynchronizer } from './lib/neural/sync/assetSynchronizer';
+
+const result = await AssetSynchronizer.syncWithSheet('your-sheet-id');
+console.log(result);
+```
+
+<ParamField path="sheetId" type="string" required>
+  The identifier of the external asset sheet to synchronize with.
+</ParamField>
+
+### Sync response fields
+
+<ResponseField name="status" type="string">
+  `"SYNCHRONIZED"` on success.
+</ResponseField>
+
+<ResponseField name="timestamp" type="string">
+  ISO 8601 timestamp of when the sync completed.
+</ResponseField>
+
+<ResponseField name="resonance" type="string">
+  Alignment status of the synced data — `"Aligned"` confirms the asset data is coherent with the current hive state.
+</ResponseField>
+
+**Example response:**
+
+```json
+{
+  "status": "SYNCHRONIZED",
+  "timestamp": "2026-05-10T08:42:00.000Z",
+  "resonance": "Aligned"
+}
+```
+
+<Note>
+  Run `AssetSynchronizer.syncWithSheet()` before generating an Abundance Engine scan whenever you want the scan to reflect your most current asset positions.
+</Note>

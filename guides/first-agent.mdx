@@ -1,0 +1,170 @@
+---
+title: "Create and Interact with Your First SparkSeedAI Agent"
+sidebarTitle: "Your First Agent"
+description: "Open the Dreamer's Gate, forge your first agent, awaken SparkSeed, and process a live signal — all in a single TypeScript workflow."
+---
+
+Building your first agent in SparkSeedAI takes just a few steps. You open the Dreamer's Gate to establish trust, instantiate a Forge to manage your hive residents, summon a named agent with a role and archetype, and then awaken SparkSeed to start processing signals. By the end of this guide you will have a fully operational agent pair and know how to validate proposals through the hive.
+
+<Steps>
+
+  <Step title="Open the Dreamer's Gate">
+    Before any hive activity can begin, you must authenticate with the Dreamer's Gate. Pass the handshake key `"TRUSTED_BY_DREAMER"` to `DreamersGate.openGate()`. If the key is valid, you receive a `MindPalace` instance that anchors all subsequent hive operations.
+
+    ```typescript
+    import { DreamersGate } from './Nodes/Dreamers-Gate/manifest';
+
+    const palace = DreamersGate.openGate("TRUSTED_BY_DREAMER");
+
+    if (!palace) {
+      throw new Error("Gate rejected. Check your handshake key.");
+    }
+
+    console.log("Gate open. MindPalace initialized:", palace);
+    ```
+
+    <Warning>
+      If `openGate` returns `null`, no hive operations will function. Verify your handshake key before proceeding.
+    </Warning>
+  </Step>
+
+  <Step title="Create a Forge instance">
+    The `Forge` is your agent factory. It maintains a registry of all active hive residents and gives you tools to summon new agents and inspect the hive's current roster.
+
+    ```typescript
+    import { Forge } from './lib/forge';
+
+    const forge = new Forge();
+    ```
+  </Step>
+
+  <Step title="Summon your first agent">
+    Call `forge.summon()` with four arguments: the agent's name, role, archetype, and assigned task. The Forge logs the manifestation and adds the agent to the hive's resident list.
+
+    ```typescript
+    forge.summon(
+      "Aurelius",          // name
+      "Market Analyst",    // role
+      "MONK",              // archetype
+      "Monitor BTC coherence and flag divergence events"  // task
+    );
+    ```
+
+    Expected console output:
+
+    ```
+    Forge: [Aurelius] the MONK manifested. (Market Analyst)
+    ```
+
+    <Tip>
+      Choose an archetype that reflects how this agent approaches its task — `"MONK"` suggests disciplined, data-driven analysis, while `"Sentinel"` or `"Courier"` describe guardians and messengers. Archetypes appear in your Forge logs and hive status reports.
+    </Tip>
+  </Step>
+
+  <Step title="Check hive status">
+    After summoning one or more agents, call `forge.getHiveStatus()` to retrieve the full array of current residents. Use this to confirm your agent was registered correctly.
+
+    ```typescript
+    const residents = forge.getHiveStatus();
+    console.log("Hive residents:", residents);
+    ```
+
+    Expected output:
+
+    ```json
+    [
+      {
+        "name": "Aurelius",
+        "role": "Market Analyst",
+        "archetype": "MONK",
+        "task": "Monitor BTC coherence and flag divergence events"
+      }
+    ]
+    ```
+  </Step>
+
+  <Step title="Awaken SparkSeed and process a signal">
+    `SparkSeed` is the hive's core intelligence. Call `awaken()` to establish the neural link, then pass any input string to `processSignal()` to receive a timestamped response.
+
+    ```typescript
+    import { SparkSeed } from './HiveMind/sparkseed';
+
+    const spark = new SparkSeed();
+
+    spark.awaken();
+    // SparkSeed: Neural link established. Standing by for Dreamer.
+
+    const result = spark.processSignal("BTC_COHERENCE_CHECK");
+    console.log(result);
+    // Processed: BTC_COHERENCE_CHECK - Time: 10:42:07 AM
+    ```
+  </Step>
+
+  <Step title="Validate a proposal">
+    Before the hive acts on any significant proposal, route it through `validateProposal()`. The method requires the proposal text and explicit Dreamer approval. Only proposals approved by the Dreamer advance through the hive.
+
+    ```typescript
+    const approved = spark.validateProposal(
+      "Initiate passive accumulation protocol for BTC",
+      true  // dreamerApproval
+    );
+
+    if (approved) {
+      console.log("Proposal validated. Hive is executing.");
+    } else {
+      console.log("Proposal rejected. Awaiting Dreamer approval.");
+    }
+    ```
+
+    <Note>
+      Pass `false` for `dreamerApproval` during testing to verify that the hive correctly halts unapproved operations before they reach your agents.
+    </Note>
+  </Step>
+
+</Steps>
+
+## Complete example
+
+The following file ties all six steps together into a single runnable script.
+
+```typescript
+import { DreamersGate } from './Nodes/Dreamers-Gate/manifest';
+import { Forge } from './lib/forge';
+import { SparkSeed } from './HiveMind/sparkseed';
+
+async function main() {
+  // Step 1 — Open the Gate
+  const palace = DreamersGate.openGate("TRUSTED_BY_DREAMER");
+  if (!palace) throw new Error("Gate rejected.");
+
+  // Step 2 — Create the Forge
+  const forge = new Forge();
+
+  // Step 3 — Summon an agent
+  forge.summon(
+    "Aurelius",
+    "Market Analyst",
+    "MONK",
+    "Monitor BTC coherence and flag divergence events"
+  );
+
+  // Step 4 — Check hive status
+  const residents = forge.getHiveStatus();
+  console.log("Residents:", residents);
+
+  // Step 5 — Awaken SparkSeed and process a signal
+  const spark = new SparkSeed();
+  spark.awaken();
+  const signal = spark.processSignal("BTC_COHERENCE_CHECK");
+  console.log(signal);
+
+  // Step 6 — Validate a proposal
+  const approved = spark.validateProposal(
+    "Initiate passive accumulation protocol for BTC",
+    true
+  );
+  console.log("Proposal approved:", approved);
+}
+
+main();
+```

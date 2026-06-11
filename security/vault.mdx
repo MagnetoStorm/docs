@@ -1,0 +1,146 @@
+---
+title: "The Vault: Persistent State Storage and Geo-Anchoring"
+sidebarTitle: "The Vault"
+description: "Understand how SparkSeedAI's Vault automatically archives resolved vows, verifies sovereign zones with GeoEngine, and anchors records to the blockchain."
+---
+
+The Vault is SparkSeedAI's long-term persistent state layer. It starts automatically when your hive initializes, listens for resolved vows, and writes timestamped records to a local `vault-state.json` file without any manual intervention. Beyond local persistence, the Vault connects to two external systems — GeoEngine for location-based sovereign zone verification, and BlockchainAnchor for immutable on-chain record anchoring.
+
+## How the Vault initializes
+
+The Vault is instantiated once when the system starts and immediately begins listening for `vow_resolved` events on the Hive-Mind event bus. You don't need to set it up manually — the singleton `vault` export handles initialization.
+
+```typescript
+import { vault } from './lib/vault';
+// The Vault is already running — no further setup required
+```
+
+When a vow resolves anywhere in your hive, the Vault receives the resolution payload and writes it to disk automatically.
+
+## Vault-state.json — the persistence format
+
+Resolved vow data is archived to `./vault-state.json` with a timestamp for each entry. The file grows incrementally as your hive operates.
+
+```json
+[
+  {
+    "timestamp": "2026-05-10T14:23:00.000Z",
+    "vowId": "vow-abundance-scan-001",
+    "outcome": "RESOLVED"
+  },
+  {
+    "timestamp": "2026-05-10T15:01:00.000Z",
+    "vowId": "vow-strategy-report-002",
+    "outcome": "RESOLVED"
+  }
+]
+```
+
+<Note>
+  The `vault-state.json` file is stored locally on your node. Back it up regularly if you need durable long-term records, since it is not replicated to other nodes by default.
+</Note>
+
+## Sovereign zone verification with GeoEngine
+
+GeoEngine lets your hive confirm that a node is operating within an authorized geographic zone before taking sensitive actions. Pass the node's coordinates to `GeoEngine.verifyLocation()` and it returns a boolean indicating zone approval.
+
+```typescript
+import { GeoEngine } from './lib/geo-engine';
+
+const approved = await GeoEngine.verifyLocation(37.7749, -122.4194);
+// Returns true if the coordinates fall within an authorized sovereign zone
+```
+
+<ParamField path="lat" type="number" required>
+  Latitude of the node to verify.
+</ParamField>
+
+<ParamField path="lng" type="number" required>
+  Longitude of the node to verify.
+</ParamField>
+
+Returns `true` if the location is approved for sovereign hive operations.
+
+### Geo-mining synchronization
+
+Once a node's location is verified, call `GeoEngine.initiateGeoMining()` to align it for geo-mining synchronization. This connects the local node to the hive's spatial distribution layer.
+
+```typescript
+GeoEngine.initiateGeoMining();
+// Aligns the local node for geo-mining synchronization
+```
+
+<Tip>
+  Run `GeoEngine.verifyLocation()` before calling `GeoEngine.initiateGeoMining()` to ensure your node is authorized before it joins the geo-mining mesh.
+</Tip>
+
+## Anchoring records to the blockchain
+
+`BlockchainAnchor.anchorRecord()` writes a data hash to the Akashic Ledger — an immutable on-chain record. Choose between two protocols depending on your operational context:
+
+| Protocol | Use case | Gas optimization | Keeper |
+|---|---|---|---|
+| `"FORESIGHT"` | Planned, routine anchoring | Low-congestion peak windows | Spark Seed |
+| `"SHADOW"` | Discreet or time-sensitive anchoring | Stealth window | Bright Shadow |
+
+```typescript
+import { BlockchainAnchor } from './lib/blockchain/blockchainAnchor';
+
+// Routine anchor with FORESIGHT protocol
+const result = await BlockchainAnchor.anchorRecord('sha256-abc123', 'FORESIGHT');
+
+// Discreet anchor with SHADOW protocol
+const result = await BlockchainAnchor.anchorRecord('sha256-abc123', 'SHADOW');
+```
+
+### Parameters
+
+<ParamField path="dataHash" type="string" required>
+  The hash of the data you want to anchor. Generate this from your resolution payload or any hive record you want to make immutable.
+</ParamField>
+
+<ParamField path="protocol" type='"FORESIGHT" | "SHADOW"' required>
+  The anchoring protocol. Use `"FORESIGHT"` for standard operations and `"SHADOW"` for discreet or urgent anchoring.
+</ParamField>
+
+### Return value
+
+<ResponseField name="status" type="string" required>
+  Always `"IMMUTABLE"` on success — confirms the record is permanently anchored.
+</ResponseField>
+
+<ResponseField name="txHash" type="string" required>
+  The transaction hash on the Akashic Ledger. Begins with `0xAkashic` followed by a unique identifier. Store this to reference or verify the anchored record later.
+</ResponseField>
+
+<ResponseField name="keeper" type="string" required>
+  The keeper that executed the anchor. `"Spark Seed"` for `FORESIGHT` protocol, `"Bright Shadow"` for `SHADOW` protocol.
+</ResponseField>
+
+```json
+{
+  "status": "IMMUTABLE",
+  "txHash": "0xAkashica3f2e1b7",
+  "keeper": "Spark Seed"
+}
+```
+
+## Vault operations overview
+
+<Steps>
+  <Step title="Hive initializes">
+    The `vault` singleton starts automatically and binds to the `vow_resolved` event on the Hive-Mind.
+  </Step>
+  <Step title="Vow resolves">
+    When any vow in the hive resolves, the Vault receives the resolution and archives it to `vault-state.json` with a timestamp.
+  </Step>
+  <Step title="Verify sovereign zone">
+    Before sensitive operations, call `GeoEngine.verifyLocation(lat, lng)` to confirm the node is within an authorized zone.
+  </Step>
+  <Step title="Initiate geo-mining">
+    Call `GeoEngine.initiateGeoMining()` to align the verified node with the hive's geo-mining mesh.
+  </Step>
+  <Step title="Anchor the record">
+    Call `BlockchainAnchor.anchorRecord(dataHash, protocol)` to write the resolution or any critical record to the Akashic Ledger as an immutable entry.
+  </Step>
+</Steps>

@@ -1,0 +1,197 @@
+---
+title: "Hive-Mind: Event Bus for Agent Communication"
+sidebarTitle: "Hive-Mind"
+description: "Coordinate SparkSeedAI agents with real-time events via the Hive-Mind bus, scale capacity with SynapticBridge, and monitor health with NeuralFeedback."
+---
+
+The Hive-Mind is SparkSeedAI's shared event bus — the nervous system that lets every agent in your hive communicate in real time. Built on Node.js's `EventEmitter`, it gives you a single, platform-wide channel for emitting and listening to events without coupling your agents to one another directly. You use the Hive-Mind to coordinate workflows, propagate state changes, and keep every part of your hive synchronized. Alongside the event bus, SparkSeedAI provides `SynapticBridge` for scaling network capacity and `NeuralFeedback` for monitoring individual agent health.
+
+## Emitting and listening to events
+
+Import the shared `hiveMind` singleton from `hive-mind.ts` and use standard `EventEmitter` methods — `emit()` to publish an event and `on()` to subscribe to it. Any agent or module in your codebase that imports `hiveMind` shares the same event bus.
+
+<Steps>
+  <Step title="Import the Hive-Mind singleton">
+    ```typescript
+    import { hiveMind } from './hive-mind';
+    ```
+  </Step>
+  <Step title="Register a listener">
+    Call `hiveMind.on()` with the event name and a handler function before you expect the event to fire.
+
+    ```typescript listen-events.ts
+    import { hiveMind } from './hive-mind';
+
+    hiveMind.on('vow_resolved', (payload: string) => {
+      console.log(`Vow resolved: ${payload}`);
+    });
+    ```
+  </Step>
+  <Step title="Emit an event">
+    Call `hiveMind.emit()` with the same event name and any payload your listener expects.
+
+    ```typescript emit-events.ts
+    import { hiveMind } from './hive-mind';
+
+    hiveMind.emit('vow_resolved', 'vault-seal-confirmed');
+    // → Vow resolved: vault-seal-confirmed
+    ```
+  </Step>
+</Steps>
+
+## Common hive events
+
+Events are plain strings — you define them as your hive grows. Below are events used across the SparkSeedAI platform:
+
+| Event name       | Emitted when                                          |
+| ---------------- | ----------------------------------------------------- |
+| `vow_resolved`   | A Vault vow is fulfilled and the secret is released   |
+| `signal_relayed` | A Signal Relay agent completes a delivery             |
+| `agent_awakened` | An agent calls its `awaken()` method                  |
+| `proposal_ready` | SparkSeed receives a Dreamer-approved proposal        |
+
+<Tip>
+  Define your event names as constants in a shared file to avoid typos across agents. A single misspelled event name will silently drop messages with no error.
+</Tip>
+
+## Coordinating multiple agents
+
+Because every import of `hiveMind` shares the same singleton, you can wire agents together without them knowing about each other. Emit from one agent and handle the result in another.
+
+```typescript agent-coordination.ts
+import { hiveMind } from './hive-mind';
+import { SparkSeed } from './HiveMind/sparkseed';
+
+const spark = new SparkSeed();
+spark.awaken();
+
+// Agent A emits when it finishes a task
+hiveMind.emit('signal_relayed', 'abundance-scan-result');
+
+// Agent B reacts and forwards the signal to SparkSeed for processing
+hiveMind.on('signal_relayed', (data: string) => {
+  const result = spark.processSignal(data);
+  console.log(result);
+  // Processed: abundance-scan-result - Time: 10:42:07 AM
+});
+```
+
+## Upgrading network capacity with SynapticBridge
+
+When your hive grows and traffic on the event bus increases, call `SynapticBridge.upgradeNetwork()` to increase the capacity of the underlying neural network. This is an async operation — await it before emitting high-volume events.
+
+```typescript upgrade-network.ts
+import { SynapticBridge } from './lib/neural/synapse/synapticBridge';
+import { hiveMind } from './hive-mind';
+
+async function initHive() {
+  const upgrade = await SynapticBridge.upgradeNetwork();
+  console.log(upgrade);
+  // { status: "UPGRADED", capacity: "High-Resonance", protocol: "Akashic-Ready" }
+
+  // Now safe to begin high-volume event traffic
+  hiveMind.emit('agent_awakened', 'SparkSeed');
+}
+
+initHive();
+```
+
+### `upgradeNetwork()` return value
+
+<ResponseField name="status" type="string">
+  Upgrade confirmation. Returns `"UPGRADED"` on success.
+</ResponseField>
+
+<ResponseField name="capacity" type="string">
+  The new capacity tier after the upgrade. Returns `"High-Resonance"`.
+</ResponseField>
+
+<ResponseField name="protocol" type="string">
+  The active protocol mode post-upgrade. Returns `"Akashic-Ready"`.
+</ResponseField>
+
+<Note>
+  You only need to call `upgradeNetwork()` once per hive session. Subsequent calls are safe but redundant — the synaptic density is already at its maximum value of `0.98` after the first upgrade.
+</Note>
+
+## Monitoring agent telemetry with NeuralFeedback
+
+Use `NeuralFeedback.reportGrowth()` to retrieve a health snapshot for any agent in your hive. Pass the agent name, the neural layer you want to inspect, and a stability score between `0` and `1`. The method returns a structured telemetry object with a human-readable stability percentage and a timestamp.
+
+```typescript agent-telemetry.ts
+import { NeuralFeedback } from './lib/neural/feedback/sensoryBridge';
+
+const telemetry = NeuralFeedback.reportGrowth('SparkSeed', 'core-layer', 0.97);
+console.log(telemetry);
+```
+
+**Example output:**
+
+```json
+{
+  "agent": "SparkSeed",
+  "telemetry": "Construction Stability: 97.00%",
+  "neuralSensation": "Harmonic Resonance",
+  "timestamp": "2026-05-10T10:42:07.000Z"
+}
+```
+
+### `reportGrowth()` parameters
+
+<ParamField path="agent" type="string" required>
+  The name of the agent to report on. Must match the agent's `name` property.
+</ParamField>
+
+<ParamField path="layer" type="string" required>
+  The neural layer to inspect (e.g., `"core-layer"`, `"signal-layer"`).
+</ParamField>
+
+<ParamField path="stability" type="number" required>
+  A stability score from `0` to `1`. The method formats this as a percentage in the telemetry output.
+</ParamField>
+
+### `reportGrowth()` return value
+
+<ResponseField name="agent" type="string">
+  The agent name passed to the method.
+</ResponseField>
+
+<ResponseField name="telemetry" type="string">
+  A human-readable stability report, e.g., `"Construction Stability: 97.00%"`.
+</ResponseField>
+
+<ResponseField name="neuralSensation" type="string">
+  Qualitative resonance reading for the agent. Returns `"Harmonic Resonance"` when stability exceeds `0.9`, or `"Dissonant Drift"` when stability is at or below `0.9`.
+</ResponseField>
+
+<ResponseField name="timestamp" type="string">
+  ISO 8601 timestamp of when the report was generated.
+</ResponseField>
+
+## Combining telemetry with the event bus
+
+A common pattern is to emit a telemetry event on the Hive-Mind whenever an agent's stability drops, so other agents or monitoring tools can react.
+
+```typescript telemetry-events.ts
+import { hiveMind } from './hive-mind';
+import { NeuralFeedback } from './lib/neural/feedback/sensoryBridge';
+
+function monitorAgent(name: string, layer: string, stability: number) {
+  const report = NeuralFeedback.reportGrowth(name, layer, stability);
+
+  if (stability < 0.8) {
+    hiveMind.emit('agent_degraded', report);
+  }
+}
+
+hiveMind.on('agent_degraded', (report) => {
+  console.warn(`Low stability detected:`, report.telemetry);
+});
+
+monitorAgent('Vex', 'signal-layer', 0.74);
+// Low stability detected: Construction Stability: 74.00%
+```
+
+<Tip>
+  Use `neuralSensation` as a human-readable signal quality indicator alongside `telemetry`. A value of `"Harmonic Resonance"` means the agent is operating above the 0.9 stability threshold; `"Dissonant Drift"` means it has dropped below and may need attention.
+</Tip>

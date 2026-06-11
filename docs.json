@@ -1,0 +1,66 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "SparkSeedAI",
+  "theme": "almond",
+  "favicon": "https://media.brand.dev/288cc7c4-5cef-4376-950b-bdf0083eedae.png",
+  "colors": {
+    "primary": "#94cb04",
+    "light": "#545454"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/jbgoldco-ops/SparkSeedAI"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "core-concepts"
+            ]
+          },
+          {
+            "group": "The Hive",
+            "pages": [
+              "hive/agents",
+              "hive/hive-mind",
+              "hive/mesh-protocol"
+            ]
+          },
+          {
+            "group": "Intelligence",
+            "pages": [
+              "intelligence/strategy-dashboard",
+              "intelligence/signal-relay",
+              "intelligence/abundance-engine"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/authentication",
+              "security/vault",
+              "security/sovereignty"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/first-agent",
+              "guides/signals",
+              "guides/blockchain-anchoring",
+              "guides/wellness"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

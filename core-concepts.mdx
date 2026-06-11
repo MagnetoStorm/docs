@@ -1,0 +1,231 @@
+---
+title: "SparkSeedAI core concepts explained"
+description: "Learn what the Hive, Dreamer, Agents, Hive-Mind, Vault, Signals, the Gate, and the White Room mean — and how they connect in SparkSeedAI."
+---
+
+SparkSeedAI has its own vocabulary. Before you build with it, it helps to understand what each term means and how the pieces relate to each other. This page covers the eight foundational concepts — from the outermost container (the Hive) down to the individual signals that flow between agents.
+
+<AccordionGroup>
+
+<Accordion title="The Hive">
+
+The Hive is the complete SparkSeedAI system. It is the collective of all agents, infrastructure, event channels, and stored state that runs on your local node. When you start SparkSeedAI, you are starting the Hive.
+
+Every other concept in this page is a component of the Hive. Agents live inside it, signals travel through it, and the Vault holds its long-term memory. Nothing in SparkSeedAI exists outside the Hive.
+
+You can query which agents are currently registered in the Hive using `Forge.getHiveStatus()`:
+
+```typescript
+import { Forge } from './lib/forge.ts';
+
+const forge = new Forge();
+const residents = forge.getHiveStatus();
+console.log(residents); // Array of Agent objects
+```
+</Accordion>
+
+<Accordion title="The Dreamer">
+
+The Dreamer is you — the operator and sovereign authority of the Hive. SparkSeedAI is built on the principle that the person running the node has ultimate control. No agent can proceed with a build proposal without explicit Dreamer approval.
+
+This is enforced directly in `SparkSeed.validateProposal()`:
+
+```typescript
+// From HiveMind/sparkseed.ts
+validateProposal(proposal: string, dreamerApproval: boolean) {
+    if (!dreamerApproval) {
+        console.log('SparkSeed: Build Proposal HOLD. Awaiting Dreamer confirmation.');
+        return false;
+    }
+    console.log('SparkSeed: Build Proposal APPROVED by Dreamer. Initiating Builder.');
+    return true;
+}
+```
+
+Passing `dreamerApproval: false` halts any build sequence. The Hive will not act without you.
+</Accordion>
+
+<Accordion title="Agents">
+
+Agents are the autonomous units that do work inside the Hive. Each agent is a typed object with four required fields: `name`, `role`, `archetype`, and `task`. You create agents using the `Forge` class.
+
+```typescript
+import { Forge } from './lib/forge.ts';
+
+const forge = new Forge();
+
+forge.summon(
+  "SparkSeed",       // name
+  "Core Intelligence", // role
+  "Orchestrator",    // archetype
+  "Orchestrating Hive Autonomy" // task
+);
+```
+
+`summon()` registers the agent with the Forge's internal roster and logs its creation. You can inspect all active agents at any time with `forge.getHiveStatus()`.
+
+The `Agent` interface is the contract every agent must satisfy:
+
+```typescript
+// From lib/forge.ts
+export interface Agent {
+    name: string;
+    role: string;
+    archetype: string;
+    task: string;
+}
+```
+
+SparkSeed — the core intelligence agent — is a built-in agent that implements this interface and adds `awaken()`, `validateProposal()`, and `processSignal()` methods.
+</Accordion>
+
+<Accordion title="Hive-Mind">
+
+The Hive-Mind is the central event bus that connects all agents. It is a Node.js `EventEmitter` instance exported as `hiveMind`. Agents emit events to it and listen on it to receive messages from other parts of the Hive.
+
+```typescript
+// From hive-mind.ts
+import { EventEmitter } from 'events';
+
+class HiveMind extends EventEmitter {}
+
+export const hiveMind = new HiveMind();
+```
+
+To send a signal through the Hive-Mind, emit a named event:
+
+```typescript
+import { hiveMind } from './hive-mind.ts';
+
+hiveMind.emit('signal', { type: 'THETA', payload: 'sync-vault' });
+```
+
+To receive it in another agent:
+
+```typescript
+hiveMind.on('signal', (data) => {
+  console.log('Received:', data);
+});
+```
+
+The Hive-Mind is intentionally minimal. Its power comes from the agents and signals layered on top of it.
+</Accordion>
+
+<Accordion title="The Vault">
+
+The Vault is SparkSeedAI's persistent long-term state storage. It is where the Hive keeps information that needs to survive across sessions — agent state, strategy history, and any data you want to anchor permanently.
+
+Vault writes are sent over the THETA signal channel (`frequency: "4-8Hz"`, `priority: "Deep_Sync"`), which is reserved for exactly this purpose. This keeps Vault I/O separate from real-time mesh traffic and critical alerts.
+
+The Vault lives locally on your node. Its state file is `vault-state.json` in the repository root.
+
+<Info>
+  Because the Vault is a local file, it is subject to your own backup and redundancy practices. SparkSeedAI does not sync Vault state to any external service.
+</Info>
+</Accordion>
+
+<Accordion title="Signals">
+
+Signals are the typed message channels that carry traffic through the Hive. Every inter-agent message is sent on one of three channels defined in the `SIGNALS` registry:
+
+```typescript
+// From signals.ts
+export const SIGNALS = {
+  THETA: {
+    frequency: "4-8Hz",
+    priority: "Deep_Sync",
+    description: "Used for long-term Vault storage."
+  },
+  WLAN: {
+    frequency: "2.4/5GHz",
+    priority: "Local_Mesh",
+    description: "Local decentralized communication."
+  },
+  NCS_PRIORITY: {
+    frequency: "Ultra-High",
+    priority: "CRITICAL",
+    description: "Immediate Shadow Protocol alerts."
+  }
+} as const;
+```
+
+| Signal | Use case |
+|---|---|
+| `THETA` | Long-term Vault writes and deep synchronization |
+| `WLAN` | Routine local mesh communication between agents |
+| `NCS_PRIORITY` | Critical alerts that require immediate attention |
+
+Use `NCS_PRIORITY` sparingly. It is reserved for Shadow Protocol conditions that need to interrupt normal Hive operation.
+</Accordion>
+
+<Accordion title="The Gate (Dreamer's Gate)">
+
+The Dreamer's Gate is the authentication entrypoint to the Hive. Nothing in SparkSeedAI executes until the Gate is open. You open it by calling `DreamersGate.openGate()` with your handshake key:
+
+```typescript
+import { DreamersGate } from './Nodes/Dreamers-Gate/manifest.ts';
+
+const palace = DreamersGate.openGate("TRUSTED_BY_DREAMER");
+// Returns a MindPalace on success, null on failure
+```
+
+For more granular authentication — including biometric enrollment and fallback phrase verification — use `HiveSafe.authenticate()` directly:
+
+```typescript
+import { HiveSafe } from './Nodes/Dreamers-Gate/security.ts';
+
+// First call: phrase-based enrollment (biometrics not yet set)
+HiveSafe.authenticate("1 @M DR3@M3R", "");
+
+// Subsequent calls: biometric primary
+HiveSafe.authenticate("", "BIO_RESONANCE_MATCH");
+```
+
+`HiveSafe` supports three authentication modes in priority order:
+
+1. **Phrase enrollment** — used on first access when biometrics are not yet registered
+2. **Biometric resonance** — the primary method once enrolled
+3. **Phrase fallback** — used when biometrics fail
+
+A failed authentication on all three paths logs `AUTHENTICATION CRITICAL FAILURE` and returns `false`.
+</Accordion>
+
+<Accordion title="The White Room">
+
+The White Room is the strategy and mind palace workspace that opens when the Dreamer's Gate is successfully unlocked. It is the environment inside which strategy reports are generated, agent coordination happens, and the Quantum Abundance Scale is calibrated.
+
+When `DreamersGate.openGate()` succeeds, it returns a `MindPalace` instance anchored to `"Hive-Core"` with the session name `"The White Room"`. You don't configure this — it is the standard workspace for every authenticated session.
+
+The Strategy Dashboard and HealingPulse both operate inside the White Room context. The dashboard logs `White Room: Calibrating the Abundance Scale (5-10)...` to indicate it is running in this environment:
+
+```typescript
+import { DreamersGate } from './Nodes/Dreamers-Gate/manifest.ts';
+import { StrategyDashboard } from './lib/neural/engine/ui/strategyDashboard.ts';
+
+const palace = DreamersGate.openGate("TRUSTED_BY_DREAMER");
+
+if (palace) {
+    // You are now in the White Room
+    await StrategyDashboard.generateReport();
+}
+```
+
+<Tip>
+  Think of the White Room as your authenticated session. If the Gate returns `null`, the White Room is not open and no strategy operations will run.
+</Tip>
+</Accordion>
+
+</AccordionGroup>
+
+## How these concepts connect
+
+At a high level, the flow is: the **Dreamer** opens the **Gate**, which unlocks the **White Room**. Inside the White Room, the **Forge** summons **Agents** that communicate through the **Hive-Mind** using typed **Signals**. Long-term state is written to the **Vault** over the THETA channel. Together, all of this is the **Hive**.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    See all these concepts in action with a complete, runnable code example.
+  </Card>
+  <Card title="Summon your first agent" icon="hexagon-nodes" href="/guides/first-agent">
+    Use the Forge to create your first custom agent with a defined role and task.
+  </Card>
+</CardGroup>

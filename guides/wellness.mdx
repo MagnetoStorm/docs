@@ -1,0 +1,160 @@
+---
+title: "Monitor Hive Vitality and Your Cognitive Wellness"
+sidebarTitle: "Wellness & Vitality"
+description: "Use HealingPulse and WellSpring to track your hive's three health domains and manage your own cognitive load before it slows your work."
+---
+
+SparkSeedAI monitors two dimensions of wellness simultaneously: the health of your hive's subsystems and your own cognitive state as the Dreamer. `HealingPulse` surfaces the energy levels across your hive's three domains, and `WellSpring` tracks your development velocity to catch cognitive overload before it compounds. Together they give you a live picture of whether your hive — and you — are ready to proceed with strategy.
+
+## Hive health domains
+
+`HealingPulse.checkVitality()` evaluates three domains and returns a structured health report. Call it at the start of any session to confirm the hive is ready before triggering the Strategy Dashboard.
+
+```typescript
+import { HealingPulse } from './lib/neural/bloom/healingPulse';
+
+const health = HealingPulse.checkVitality();
+```
+
+The method logs each domain to the console and returns the full metrics object:
+
+```
+Financial Substrate: Vibrant (Energy: 0.98)
+Neural Repositories: Growing (Energy: 0.95)
+Council Harmony: Synchronized (Energy: 1.0)
+```
+
+```typescript
+// Returned value shape
+{
+  financial: { status: "Vibrant",      energy: 0.98 },
+  neural:    { status: "Growing",      energy: 0.95 },
+  council:   { status: "Synchronized", energy: 1.0  }
+}
+```
+
+### Understanding the three domains
+
+| Domain | What it tracks | Healthy status |
+|---|---|---|
+| `financial` | The energy state of your hive's financial substrate and market exposure | `"Vibrant"` |
+| `neural` | The growth and integrity of your hive's neural repositories | `"Growing"` |
+| `council` | The harmony and sync state of your hive's agent council | `"Synchronized"` |
+
+## The 0.9 energy threshold
+
+The hive uses a minimum energy threshold of **0.9** to decide whether strategy operations should proceed. This guard is applied to `health.financial.energy` — if it falls below `0.9`, the Strategy Dashboard halts and the hive enters a rest state.
+
+```typescript
+import { HealingPulse } from './lib/neural/bloom/healingPulse';
+
+const health = HealingPulse.checkVitality();
+
+if (health.financial.energy >= 0.9) {
+  console.log("Hive is healthy. Proceeding with strategy.");
+  // await StrategyDashboard.generateReport();
+} else {
+  console.log("Bloom: Strategy on hold. The Hive needs a moment of rest.");
+}
+```
+
+<Note>
+  The 0.9 threshold applies specifically to `financial.energy`. The `neural` and `council` domains are monitored for awareness, but they do not independently gate strategy execution.
+</Note>
+
+## Tracking cognitive velocity with WellSpring
+
+`WellSpring.analyzeVelocity()` calculates your development velocity as commits per hour and returns a recommendation. Run it periodically during long sessions to catch high cognitive load before it degrades your output quality.
+
+```typescript
+import { WellSpring } from './lib/wellspring-analyzer';
+
+const feedback = WellSpring.analyzeVelocity(commitCount, timeSpentHours);
+console.log(feedback);
+```
+
+### High cognitive load — take a break
+
+When your velocity exceeds 5 commits per hour, the hive detects an unsustainable pace and recommends a focused break.
+
+```typescript
+const feedback = WellSpring.analyzeVelocity(12, 2);
+// velocity = 12 / 2 = 6.0 → above threshold
+console.log(feedback);
+```
+
+```
+[BLOOM] 🌿 High cognitive load detected (Velocity: 6.0). I suggest a 15-minute 'Deep Silence' break.
+```
+
+<Tip>
+  When you see a high-load alert, treat the 15-minute Deep Silence break as a non-negotiable hive operation — not an optional suggestion. Sustained high velocity without recovery compounds decision errors across your agent interactions.
+</Tip>
+
+### Flow state — keep going
+
+When velocity is at or below 5 commits per hour, `WellSpring` confirms you are in a sustainable flow state.
+
+```typescript
+const feedback = WellSpring.analyzeVelocity(8, 3);
+// velocity = 8 / 3 ≈ 2.7 → below threshold
+console.log(feedback);
+```
+
+```
+[BLOOM] 🌸 Flow state confirmed. The Soil is fertile.
+```
+
+## Full wellness check routine
+
+Combine both tools into a pre-session check that guards strategy operations and surfaces your cognitive state at the same time.
+
+```typescript
+import { HealingPulse } from './lib/neural/bloom/healingPulse';
+import { WellSpring } from './lib/wellspring-analyzer';
+
+async function runWellnessCheck(commits: number, hoursWorked: number) {
+  console.log("--- Hive Wellness Check ---");
+
+  // 1. Check hive health domains
+  const health = HealingPulse.checkVitality();
+
+  // 2. Guard strategy on financial energy
+  if (health.financial.energy < 0.9) {
+    console.log("Bloom: Strategy on hold. The Hive needs a moment of rest.");
+    return;
+  }
+
+  // 3. Check Dreamer cognitive velocity
+  const velocityReport = WellSpring.analyzeVelocity(commits, hoursWorked);
+  console.log(velocityReport);
+
+  // 4. Proceed only when both checks pass
+  if (velocityReport.includes("Flow state")) {
+    console.log("All systems healthy. Proceeding with strategy.");
+  }
+}
+
+// Example: 6 commits over 3 hours of work
+runWellnessCheck(6, 3);
+```
+
+Expected output when the hive and Dreamer are both healthy:
+
+```
+--- Hive Wellness Check ---
+Financial Substrate: Vibrant (Energy: 0.98)
+Neural Repositories: Growing (Energy: 0.95)
+Council Harmony: Synchronized (Energy: 1.0)
+[BLOOM] 🌸 Flow state confirmed. The Soil is fertile.
+All systems healthy. Proceeding with strategy.
+```
+
+## Interpreting health metrics at a glance
+
+| Energy range | Interpretation | Recommended action |
+|---|---|---|
+| 1.0 | Perfect synchronization | Proceed with full confidence |
+| 0.95–0.99 | Strong and stable | Normal operation |
+| 0.90–0.94 | Acceptable, monitor closely | Proceed with caution; recheck after next session |
+| Below 0.90 | Hive needs recovery | Halt strategy; allow the hive to rest before retrying |

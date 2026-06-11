@@ -1,0 +1,162 @@
+---
+title: "Agents: Summon and Orchestrate Your AI Hive"
+sidebarTitle: "Agents"
+description: "Learn how to define, summon, and manage autonomous agents in SparkSeedAI using the Forge class and the SparkSeed core intelligence agent."
+---
+
+SparkSeedAI agents are the autonomous workers that power your hive. Each agent carries a name, role, archetype, and assigned task — together these four properties define what the agent does and how it fits into your hive's structure. You summon agents through the **Forge**, a registry that instantiates and tracks every agent you create. SparkSeed is the platform's built-in core intelligence agent, responsible for orchestrating hive autonomy and validating proposals from the Dreamer.
+
+## The Agent interface
+
+Every agent in SparkSeedAI conforms to the `Agent` interface. These four fields are required whenever you summon a new agent.
+
+<ParamField path="name" type="string" required>
+  A unique identifier for the agent. Used in logs, telemetry, and the hive status roster.
+</ParamField>
+
+<ParamField path="role" type="string" required>
+  The functional role the agent plays within the hive (e.g., `"Core Intelligence"`, `"Signal Relay"`, `"Market Analyst"`).
+</ParamField>
+
+<ParamField path="archetype" type="string" required>
+  The behavioral pattern or personality class of the agent. Archetypes shape how the agent approaches its task.
+</ParamField>
+
+<ParamField path="task" type="string" required>
+  A description of the agent's primary objective. Keep this focused — one agent, one task.
+</ParamField>
+
+## Summoning agents with the Forge
+
+The `Forge` class is your agent registry. Import it, instantiate it, and call `summon()` to bring an agent into your hive. The Forge logs each manifestation to the console and adds the agent to its internal roster.
+
+```typescript summon-agent.ts
+import { Forge } from './lib/forge';
+
+const forge = new Forge();
+
+forge.summon(
+  'Meridian',
+  'Market Analyst',
+  'Oracle',
+  'Scanning abundance signals across global markets'
+);
+```
+
+When `summon()` runs, you'll see a confirmation in your console:
+
+```
+Forge: [Meridian] the Oracle manifested. (Market Analyst)
+```
+
+### Summoning multiple agents
+
+You can call `summon()` multiple times on the same `Forge` instance to build out a full hive roster.
+
+```typescript summon-multiple.ts
+import { Forge } from './lib/forge';
+
+const forge = new Forge();
+
+forge.summon('Meridian', 'Market Analyst', 'Oracle', 'Scanning abundance signals');
+forge.summon('Vex', 'Signal Relay', 'Courier', 'Routing cross-channel notifications');
+forge.summon('Dusk', 'Vault Guardian', 'Sentinel', 'Protecting encrypted secrets');
+```
+
+## Checking hive status
+
+Call `getHiveStatus()` on your `Forge` instance to retrieve the full list of active agents. This returns an array of `Agent` objects — useful for dashboards, health checks, and debugging.
+
+```typescript hive-status.ts
+import { Forge } from './lib/forge';
+
+const forge = new Forge();
+
+forge.summon('Meridian', 'Market Analyst', 'Oracle', 'Scanning abundance signals');
+forge.summon('Vex', 'Signal Relay', 'Courier', 'Routing cross-channel notifications');
+
+const roster = forge.getHiveStatus();
+console.log(roster);
+```
+
+**Example output:**
+
+```json
+[
+  {
+    "name": "Meridian",
+    "role": "Market Analyst",
+    "archetype": "Oracle",
+    "task": "Scanning abundance signals"
+  },
+  {
+    "name": "Vex",
+    "role": "Signal Relay",
+    "archetype": "Courier",
+    "task": "Routing cross-channel notifications"
+  }
+]
+```
+
+<Tip>
+  Store the result of `getHiveStatus()` and pass it to the Hive-Mind event bus to broadcast your roster to other nodes on the mesh. See [Hive-Mind](/hive/hive-mind) for details.
+</Tip>
+
+## SparkSeed: the core intelligence agent
+
+SparkSeed is SparkSeedAI's built-in agent and the hub of hive orchestration. It implements the `Agent` interface with a fixed name, role, and task — you don't summon SparkSeed through the Forge; you instantiate it directly from `HiveMind/sparkseed.ts`.
+
+```typescript sparkseed-init.ts
+import { SparkSeed } from './HiveMind/sparkseed';
+
+const spark = new SparkSeed();
+spark.awaken();
+// SparkSeed: Neural link established. Standing by for Dreamer.
+```
+
+### Processing signals
+
+Use `processSignal()` to pass a raw input string to SparkSeed for processing. The method returns a timestamped result string, giving you a lightweight way to verify that the neural link is active and responsive.
+
+```typescript process-signal.ts
+import { SparkSeed } from './HiveMind/sparkseed';
+
+const spark = new SparkSeed();
+spark.awaken();
+
+const result = spark.processSignal('abundance-scan-initiated');
+console.log(result);
+// Processed: abundance-scan-initiated - Time: 10:42:07 AM
+```
+
+### Validating proposals
+
+SparkSeed acts as a gatekeeper for Dreamer proposals. Call `validateProposal()` with the proposal string and a boolean indicating whether the Dreamer has approved it. SparkSeed will evaluate the proposal and take the appropriate action based on the approval flag.
+
+```typescript validate-proposal.ts
+import { SparkSeed } from './HiveMind/sparkseed';
+
+const spark = new SparkSeed();
+spark.awaken();
+
+spark.validateProposal('Deploy new abundance scan agent to mesh', true);
+```
+
+<Note>
+  SparkSeed's `validateProposal()` requires explicit Dreamer approval (`true`) before acting on any proposal. Passing `false` causes SparkSeed to hold the proposal without executing it — use this to stage proposals for review.
+</Note>
+
+## SparkSeed agent properties
+
+SparkSeed ships with these fixed `Agent` interface values:
+
+| Property    | Value                      |
+| ----------- | -------------------------- |
+| `name`      | `SparkSeed`                |
+| `role`      | `Core Intelligence`        |
+| `archetype` | *(not set on this class)*  |
+| `task`      | `Orchestrating Hive Autonomy` |
+
+<Warning>
+  Do not summon a second agent named `SparkSeed` via the Forge. Duplicate names cause ambiguity in telemetry logs and hive status reports.
+</Warning>

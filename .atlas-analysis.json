@@ -1,0 +1,94 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "SparkSeedAI",
+  "projectDescription": "A local-first, decentralized AI hive intelligence platform that orchestrates autonomous agents, market strategy, biometric security, and personal wellness insights.",
+  "theme": "almond",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "core-concepts"
+            ]
+          },
+          {
+            "group": "The Hive",
+            "pages": [
+              "hive/agents",
+              "hive/hive-mind",
+              "hive/mesh-protocol"
+            ]
+          },
+          {
+            "group": "Intelligence",
+            "pages": [
+              "intelligence/strategy-dashboard",
+              "intelligence/signal-relay",
+              "intelligence/abundance-engine"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/authentication",
+              "security/vault",
+              "security/sovereignty"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/first-agent",
+              "guides/signals",
+              "guides/blockchain-anchoring",
+              "guides/wellness"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Autonomous AI agent orchestration via the Hive Forge",
+    "Decentralized mesh network with quantum task sharding",
+    "Strategy dashboard with quantum probability engine (Anchor, Pivot, Moonshot)",
+    "Multi-channel signal relay (WLAN, Theta, NCS Priority)",
+    "Biometric + passphrase authentication (HiveSafe)",
+    "Long-term state persistence via the Vault",
+    "Blockchain anchoring to an immutable ledger",
+    "Wellness and cognitive load monitoring (Bloom / WellSpring Analyzer)",
+    "Geo-sovereignty engine for location-based node authorization",
+    "Event-driven hive-mind core (EventEmitter architecture)"
+  ],
+  "publicApiSurface": [
+    "Forge.summon(name, role, archetype, task) — create and register a new agent",
+    "Forge.getHiveStatus() — list all active agents",
+    "SparkSeed.awaken() — initialize the core intelligence agent",
+    "SparkSeed.validateProposal(proposal, dreamerApproval) — approve or hold build proposals",
+    "SparkSeed.processSignal(input) — process an inbound signal",
+    "DreamersGate.openGate(handshakeKey) — authenticate and open the neural gate",
+    "HiveSafe.authenticate(phrase, biometrics) — biometric + phrase authentication",
+    "HiveMesh.registerNode(nodeId, clusterId, capacity) — register a mesh node",
+    "HiveMesh.shardTask(taskData) — distribute a task across the mesh",
+    "HiveMesh.getGlobalPower() — get total hive compute capacity",
+    "StrategyDashboard.generateReport() — generate a quantum abundance strategy report",
+    "SignalRelay.generateBrief(category) — generate a wealth/health/strategy brief",
+    "SignalRelay.pushToSamsung(brief) — push a brief to Samsung Briefing",
+    "BlockchainAnchor.anchorRecord(dataHash, protocol) — anchor data to the Akashic Ledger",
+    "GeoEngine.verifyLocation(lat, lng) — verify node location for sovereign zone",
+    "GeoEngine.initiateGeoMining() — start geo-mining synchronization",
+    "AbundanceManifestor.scanForValue(marketSignal, potential) — analyze market signal resonance",
+    "WellSpring.analyzeVelocity(commitCount, timeSpentHours) — cognitive load monitoring",
+    "HealingPulse.checkVitality() — check hive health metrics",
+    "AssetSynchronizer.syncWithSheet(sheetId) — sync assets from external sheet",
+    "SIGNALS — registry of signal frequencies (THETA, WLAN, NCS_PRIORITY)"
+  ]
+}

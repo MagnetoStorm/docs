@@ -1,0 +1,136 @@
+---
+title: "Authenticating with HiveSafe and Dreamer's Gate"
+sidebarTitle: "Authentication"
+description: "Learn how SparkSeedAI's two-layer authentication model works — from the Neural Handshake that opens the gate to biometric and phrase fallback with HiveSafe."
+---
+
+SparkSeedAI protects your hive with a two-layer authentication model. The outer gate — Dreamer's Gate — verifies your identity before you enter the hive at all. Once inside, HiveSafe manages ongoing session authentication through biometrics, with your neural phrase as a secure fallback. Understanding both layers helps you authenticate smoothly on first use and every time after.
+
+## Layer 1: Neural Handshake via Dreamer's Gate
+
+Dreamer's Gate is the entry point to your hive. It accepts a handshake key and, if valid, opens a connection to your Mind Palace. If the key is wrong or missing, it returns `null` and routes your session to Quantum Hold — no access is granted.
+
+Use `HandshakeKeymaster.verify()` to check your key before passing it to `DreamersGate.openGate()`:
+
+```typescript
+import { HandshakeKeymaster } from './lib/handshake';
+import { DreamersGate } from './Nodes/Dreamers-Gate/manifest';
+
+const key = 'TRUSTED_BY_DREAMER';
+
+if (HandshakeKeymaster.verify(key)) {
+  const palace = DreamersGate.openGate(key);
+  // palace is now a MindPalace instance — you're in
+}
+```
+
+<Warning>
+  Your handshake key is the root credential for your hive. Never commit it to version control, expose it in client-side code, or share it with anyone. Treat it with the same care as a private key or root password.
+</Warning>
+
+### What happens on failure
+
+If `DreamersGate.openGate()` receives an unrecognized key, it returns `null` and logs a denial. Your session is shunted to Quantum Hold and no hive resources are accessible. Always validate with `HandshakeKeymaster.verify()` first to avoid triggering a failed gate attempt.
+
+## Layer 2: HiveSafe authentication
+
+Once inside the gate, HiveSafe manages session-level authentication. It uses a two-factor model: biometric resonance as the primary method, and your neural phrase as a fallback.
+
+### First use — enrolling biometrics
+
+On first use, biometrics are not yet enrolled. HiveSafe accepts your neural phrase to complete enrollment. After a successful phrase check, biometrics are activated and become the primary method going forward.
+
+<Steps>
+  <Step title="Provide your neural phrase">
+    On first authentication, pass your phrase along with any biometric value. HiveSafe checks the phrase and enrolls biometrics automatically.
+
+    ```typescript
+    import { HiveSafe } from './Nodes/Dreamers-Gate/security';
+
+    const result = HiveSafe.authenticate('1 @M DR3@M3R', '');
+    // Returns true — phrase verified, biometrics enrolled
+    ```
+  </Step>
+  <Step title="Confirm biometrics are active">
+    After enrollment, biometric resonance is the primary authentication method. You no longer need to supply your phrase on every login.
+  </Step>
+</Steps>
+
+### Subsequent use — biometrics as primary
+
+After enrollment, pass a biometric resonance value. If it matches, authentication succeeds immediately. Your phrase remains available as a fallback if biometrics are unavailable.
+
+```typescript
+// Biometric resonance — primary path
+const result = HiveSafe.authenticate('', 'BIO_RESONANCE_MATCH');
+// Returns true — primary biometric confirmed
+
+// Neural phrase — fallback path
+const result = HiveSafe.authenticate('1 @M DR3@M3R', 'BIO_RESONANCE_FAIL');
+// Returns true — biometrics failed, fallback phrase accepted
+```
+
+### Authentication failure
+
+If neither biometrics nor the phrase match, HiveSafe returns `false` and logs a critical failure. No session access is granted.
+
+```typescript
+const result = HiveSafe.authenticate('wrong-phrase', 'BIO_RESONANCE_FAIL');
+// Returns false — AUTHENTICATION CRITICAL FAILURE
+```
+
+<Note>
+  After a critical failure, no automatic lockout or retry limit is enforced by HiveSafe itself. If you need rate limiting or account lockout, implement that logic in the layer that calls `HiveSafe.authenticate()`.
+</Note>
+
+## Authentication flow summary
+
+```mermaid
+flowchart TD
+    A[Provide handshake key] --> B{HandshakeKeymaster.verify}
+    B -->|Invalid| C[null returned — Quantum Hold]
+    B -->|Valid| D[DreamersGate.openGate — MindPalace opened]
+    D --> E{Biometrics enrolled?}
+    E -->|No| F[Phrase check — enroll biometrics]
+    F -->|Phrase matches| G[Authenticated]
+    F -->|Phrase fails| H[Critical failure — false]
+    E -->|Yes| I{BIO_RESONANCE_MATCH?}
+    I -->|Yes| G
+    I -->|No| J{Phrase matches?}
+    J -->|Yes| G
+    J -->|No| H
+```
+
+## Reference
+
+### `DreamersGate.openGate(handshakeKey)`
+
+<ParamField path="handshakeKey" type="string" required>
+  The Neural Handshake key for your hive. Must equal the trusted key verified by `HandshakeKeymaster.verify()`.
+</ParamField>
+
+Returns a `MindPalace` instance on success, or `null` if the key is not recognized.
+
+---
+
+### `HandshakeKeymaster.verify(key)`
+
+<ParamField path="key" type="string" required>
+  The handshake key to validate before passing to `DreamersGate.openGate()`.
+</ParamField>
+
+Returns `true` if the key is valid, `false` otherwise.
+
+---
+
+### `HiveSafe.authenticate(phrase, biometrics)`
+
+<ParamField path="phrase" type="string" required>
+  Your neural phrase. Used to enroll biometrics on first use, and as a fallback on subsequent authentications.
+</ParamField>
+
+<ParamField path="biometrics" type="string" required>
+  Your biometric resonance value. Pass `"BIO_RESONANCE_MATCH"` when biometrics are available. Pass an empty string or any other value if biometrics are not yet enrolled.
+</ParamField>
+
+Returns `true` on success, `false` on critical failure.

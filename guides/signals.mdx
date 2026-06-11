@@ -1,0 +1,139 @@
+---
+title: "Working with SparkSeedAI Signals and Signal Relay"
+sidebarTitle: "Working with Signals"
+description: "Learn how to select the right signal frequency for your operation, generate category-specific briefs, and push them to Samsung Briefing via SignalRelay."
+---
+
+SparkSeedAI communicates across your hive using a structured signal system. Each signal operates at a distinct frequency and serves a specific purpose — from deep long-term storage to real-time critical alerts. You choose the right signal type for each operation, then use `SignalRelay` to generate intelligence briefs and push them to external surfaces like Samsung Briefing.
+
+## Signal frequencies
+
+The `SIGNALS` registry in `signals.ts` defines three signal types. Import it directly to reference frequency metadata anywhere in your hive code.
+
+```typescript
+import { SIGNALS, SignalType } from './signals';
+
+// Access a specific signal's metadata
+console.log(SIGNALS.THETA);
+// { frequency: "4-8Hz", priority: "Deep_Sync", description: "Used for long-term Vault storage." }
+```
+
+The three available signal types are:
+
+| Signal | Frequency | Priority | Use when |
+|---|---|---|---|
+| `THETA` | 4–8 Hz | `Deep_Sync` | Writing records to long-term Vault storage |
+| `WLAN` | 2.4 / 5 GHz | `Local_Mesh` | Communicating across your local decentralized mesh |
+| `NCS_PRIORITY` | Ultra-High | `CRITICAL` | Triggering immediate Shadow Protocol alerts |
+
+<Tip>
+  Use `THETA` for anything that needs to persist — Vault entries, anchored records, and hive state snapshots. Reserve `NCS_PRIORITY` only for genuine emergency broadcasts; overusing it degrades alert fidelity across the mesh.
+</Tip>
+
+## Generating briefs with SignalRelay
+
+`SignalRelay.generateBrief()` produces a pre-formatted intelligence brief for one of three categories: `wealth`, `health`, or `strategy`. Each brief is tagged with the agent archetype responsible for that domain.
+
+<Tabs>
+
+  <Tab title="Wealth">
+    The wealth brief surfaces market coherence signals from the MONK archetype. Use it when you need a quick pulse on asset momentum.
+
+    ```typescript
+    import { SignalRelay } from './lib/signal-relay';
+
+    const brief = SignalRelay.generateBrief('wealth');
+    console.log(brief);
+    ```
+
+    Expected output:
+
+    ```
+    [MONK] Polymarket Alert: BTC Coherence Spike. Odds 17/20.
+    ```
+  </Tab>
+
+  <Tab title="Health">
+    The health brief reports biometric hive status from the HIVE archetype, including suggested recovery actions.
+
+    ```typescript
+    import { SignalRelay } from './lib/signal-relay';
+
+    const brief = SignalRelay.generateBrief('health');
+    console.log(brief);
+    ```
+
+    Expected output:
+
+    ```
+    [HIVE] Heart Rate Variability stable. Time for 5-min box breathing.
+    ```
+  </Tab>
+
+  <Tab title="Strategy">
+    The strategy brief delivers a D20 strategy roll from the LUCK archetype and recommends an action posture.
+
+    ```typescript
+    import { SignalRelay } from './lib/signal-relay';
+
+    const brief = SignalRelay.generateBrief('strategy');
+    console.log(brief);
+    ```
+
+    Expected output:
+
+    ```
+    [LUCK] D20 Strategy Roll: 14. Passive accumulation advised.
+    ```
+  </Tab>
+
+</Tabs>
+
+## Pushing a brief to Samsung Briefing
+
+Once you have a brief string, call `SignalRelay.pushToSamsung()` to sync it with the Samsung Briefing API. The method is asynchronous — await it to confirm the push completed before continuing.
+
+```typescript
+import { SignalRelay } from './lib/signal-relay';
+
+async function relayDailyBriefing() {
+  const brief = SignalRelay.generateBrief('wealth');
+  await SignalRelay.pushToSamsung(brief);
+}
+
+relayDailyBriefing();
+```
+
+Expected console output:
+
+```
+[SIGNAL] Syncing with Samsung Briefing API: [MONK] Polymarket Alert: BTC Coherence Spike. Odds 17/20.
+```
+
+## Matching signal frequencies to operations
+
+Different hive operations call for different signal frequencies. Use the table below as a quick reference when deciding which `SignalType` to associate with a given task.
+
+| Operation | Recommended signal | Reason |
+|---|---|---|
+| Anchoring a Vault record | `THETA` | Requires deep sync for long-term persistence |
+| Broadcasting a brief to mesh nodes | `WLAN` | Local decentralized delivery, no external dependency |
+| Firing a Shadow Protocol alert | `NCS_PRIORITY` | Ultra-high frequency guarantees immediate receipt |
+
+```typescript
+import { SIGNALS, SignalType } from './signals';
+
+function logSignalContext(type: SignalType) {
+  const sig = SIGNALS[type];
+  console.log(`[${type}] ${sig.frequency} | ${sig.priority} — ${sig.description}`);
+}
+
+logSignalContext('THETA');
+// [THETA] 4-8Hz | Deep_Sync — Used for long-term Vault storage.
+
+logSignalContext('WLAN');
+// [WLAN] 2.4/5GHz | Local_Mesh — Local decentralized communication.
+
+logSignalContext('NCS_PRIORITY');
+// [NCS_PRIORITY] Ultra-High | CRITICAL — Immediate Shadow Protocol alerts.
+```

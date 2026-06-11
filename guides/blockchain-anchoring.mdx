@@ -1,0 +1,140 @@
+---
+title: "Anchor Records to the Immutable Akashic Ledger"
+sidebarTitle: "Blockchain Anchoring"
+description: "Use BlockchainAnchor to commit data hashes to the Akashic Ledger with FORESIGHT or SHADOW protocol, and understand when each keeper strategy applies."
+---
+
+SparkSeedAI lets you anchor any data hash to an immutable on-chain record through the `BlockchainAnchor` class. Once written, these records cannot be altered — they serve as permanent proof of a hive event, decision, or Vault snapshot. You choose between two protocols, `FORESIGHT` and `SHADOW`, each with a distinct keeper and gas optimization strategy.
+
+<Warning>
+  Anchored records are permanent. Once `anchorRecord()` returns a `status` of `"IMMUTABLE"`, the record cannot be modified or deleted. Verify your data hash before calling this method.
+</Warning>
+
+## The two protocols
+
+`BlockchainAnchor.anchorRecord()` accepts a data hash and one of two protocol strings.
+
+| Protocol | Keeper | Gas strategy | Use when |
+|---|---|---|---|
+| `FORESIGHT` | Spark Seed | `Low-Congestion-Peak` | You are anchoring planned, scheduled records and can wait for an optimal gas window |
+| `SHADOW` | Bright Shadow | `Stealth-Window` | You need a discreet, time-sensitive anchor outside high-visibility windows |
+
+**FORESIGHT** is the default choice for routine hive records — Vault snapshots, validated proposals, and strategy reports. Spark Seed manages the timing and waits for a low-congestion peak to minimize cost.
+
+**SHADOW** is appropriate when the anchor must land quietly and quickly, such as during a Shadow Protocol event or when recording a sensitive hive decision that should not be broadcast during peak observation windows.
+
+## Generating a data hash
+
+Before anchoring, you need a hash representing the data you want to commit. Use Node's built-in `crypto` module to produce a SHA-256 digest.
+
+```typescript
+import { createHash } from 'crypto';
+
+function hashData(data: string): string {
+  return createHash('sha256').update(data).digest('hex');
+}
+
+const payload = JSON.stringify({
+  agent: "Aurelius",
+  event: "BTC_COHERENCE_SPIKE",
+  timestamp: new Date().toISOString(),
+});
+
+const dataHash = hashData(payload);
+console.log("Data hash:", dataHash);
+// Data hash: 3f4e2a... (64-char hex string)
+```
+
+## Anchoring with FORESIGHT
+
+Use `FORESIGHT` for transparent, planned records. Spark Seed holds this anchor and executes at the next low-congestion window.
+
+```typescript
+import { BlockchainAnchor } from './lib/blockchain/blockchainAnchor';
+import { createHash } from 'crypto';
+
+async function anchorWithForesight() {
+  const dataHash = createHash('sha256')
+    .update("Validated proposal: passive accumulation protocol")
+    .digest('hex');
+
+  const record = await BlockchainAnchor.anchorRecord(dataHash, "FORESIGHT");
+
+  console.log(record);
+}
+
+anchorWithForesight();
+```
+
+Expected return value:
+
+```json
+{
+  "status": "IMMUTABLE",
+  "txHash": "0xAkashica3f2b1d8",
+  "keeper": "Spark Seed"
+}
+```
+
+## Anchoring with SHADOW
+
+Use `SHADOW` when discretion and timing matter more than cost optimization. Bright Shadow manages the anchor using a stealth window.
+
+```typescript
+import { BlockchainAnchor } from './lib/blockchain/blockchainAnchor';
+import { createHash } from 'crypto';
+
+async function anchorWithShadow() {
+  const dataHash = createHash('sha256')
+    .update("Shadow Protocol event: NCS_PRIORITY triggered at 02:14")
+    .digest('hex');
+
+  const record = await BlockchainAnchor.anchorRecord(dataHash, "SHADOW");
+
+  console.log(record);
+}
+
+anchorWithShadow();
+```
+
+Expected return value:
+
+```json
+{
+  "status": "IMMUTABLE",
+  "txHash": "0xAkashic7d9e4f2c",
+  "keeper": "Bright Shadow"
+}
+```
+
+## Return value reference
+
+Every successful call to `anchorRecord()` returns an object with three fields.
+
+| Field | Type | Description |
+|---|---|---|
+| `status` | `"IMMUTABLE"` | Always `"IMMUTABLE"` on success — confirms the record is permanently committed |
+| `txHash` | `string` | The on-chain transaction hash, prefixed with `0xAkashic`, uniquely identifying this anchor |
+| `keeper` | `string` | `"Spark Seed"` for FORESIGHT anchors, `"Bright Shadow"` for SHADOW anchors |
+
+## Choosing the right protocol
+
+<CodeGroup>
+
+```typescript FORESIGHT — planned records
+// Use for: Vault snapshots, validated proposals, strategy reports
+const record = await BlockchainAnchor.anchorRecord(dataHash, "FORESIGHT");
+// keeper: "Spark Seed" | gas: Low-Congestion-Peak
+```
+
+```typescript SHADOW — sensitive or time-critical records
+// Use for: Shadow Protocol events, discreet hive decisions
+const record = await BlockchainAnchor.anchorRecord(dataHash, "SHADOW");
+// keeper: "Bright Shadow" | gas: Stealth-Window
+```
+
+</CodeGroup>
+
+<Note>
+  The `txHash` value is unique per call and incorporates a random suffix after the `0xAkashic` prefix. Store the full hash immediately after anchoring — you cannot retrieve it again from `BlockchainAnchor` alone.
+</Note>

@@ -1,0 +1,51 @@
+---
+title: "What is SparkSeedAI? Platform overview and pillars"
+description: "What SparkSeedAI is, the problems it solves, and how its five core pillars — agents, strategy, signals, security, and wellness — work together."
+---
+
+SparkSeedAI is a local-first, decentralized AI hive intelligence platform that lets you orchestrate autonomous agents, generate strategy intelligence, relay multi-channel signals, and monitor your hive's health — all on infrastructure you own and control. There are no cloud dependencies and no third-party authorities: your node is the sovereign. Whether you want a mesh of specialized agents collaborating in real time or a single daily strategy briefing, SparkSeedAI gives you the foundation to build and run it.
+
+## What SparkSeedAI solves
+
+Traditional AI platforms require you to hand over data and control to an external service. SparkSeedAI inverts that model. Your agents run locally, your state is stored in your own Vault, and authentication never leaves your machine. You decide what gets processed, when, and by whom.
+
+## The five pillars
+
+SparkSeedAI is organized around five areas of capability. Each pillar has its own dedicated section of these docs.
+
+<CardGroup cols={2}>
+  <Card title="Agent orchestration" icon="hexagon-nodes" href="/hive/agents">
+    The Forge summons autonomous agents — each with a name, role, archetype, and task — and registers them with the Hive. Agents run independently and communicate through the Hive-Mind event bus.
+  </Card>
+  <Card title="Strategy intelligence" icon="chart-line" href="/intelligence/strategy-dashboard">
+    The Strategy Dashboard queries the Quantum Abundance Engine and returns a scored market resonance reading on the 5–10 scale, mapped to one of three strategy archetypes: Anchor, Pivot, or Moonshot.
+  </Card>
+  <Card title="Signal relay" icon="wave-sine" href="/intelligence/signal-relay">
+    The SIGNALS registry defines three frequency channels — THETA for deep Vault sync, WLAN for local mesh communication, and NCS_PRIORITY for critical Shadow Protocol alerts — so every message in your hive is routed with the right priority.
+  </Card>
+  <Card title="Security and the Vault" icon="shield-halved" href="/security/authentication">
+    The Dreamer's Gate is the single authentication entrypoint. HiveSafe supports phrase-based enrollment, biometric resonance, and a phrase fallback. Once authenticated, long-term state is stored in the Vault.
+  </Card>
+  <Card title="Wellness" icon="heart-pulse" href="/guides/wellness">
+    Bloom's HealingPulse monitors the cellular integrity of your hive across three substrates — financial, neural, and council — and reports an energy score for each. Strategy execution only proceeds when the hive is healthy.
+  </Card>
+</CardGroup>
+
+## How the pieces connect
+
+At startup, `DreamersGate.openGate()` authenticates you and opens the White Room — a persistent mind palace workspace where strategy and agent coordination happen. From there, `HealingPulse.checkVitality()` confirms the hive is in a healthy state before `StrategyDashboard.generateReport()` runs. Agents created by the Forge receive and emit events through the `hiveMind` event bus, and every inter-agent message is tagged with a signal type from the SIGNALS registry.
+
+<Note>
+  SparkSeedAI is local-first by design. All computation, storage, and authentication happen on your own node. Nothing is sent to an external server.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install SparkSeedAI, open the Gate, check vitality, and generate your first strategy report in under five minutes.
+  </Card>
+  <Card title="Core concepts" icon="brain" href="/core-concepts">
+    Learn the vocabulary: the Hive, the Dreamer, Agents, the Hive-Mind, the Vault, Signals, the Gate, and the White Room.
+  </Card>
+</CardGroup>

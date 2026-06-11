@@ -1,0 +1,193 @@
+---
+title: "Mesh Protocol: Build a Decentralized Hive Network"
+sidebarTitle: "Mesh Protocol"
+description: "Register nodes, distribute tasks, and measure total compute power across your SparkSeedAI peer-to-peer mesh network using the HiveMesh protocol."
+---
+
+SparkSeedAI's Mesh Protocol lets you connect multiple nodes into a decentralized, peer-to-peer compute network — your hive mesh. Instead of running all intelligence on a single machine, you distribute agents and tasks across clustered nodes, each contributing a defined amount of compute capacity. The `HiveMesh` class manages the global node registry, tracks capacity in real time, and shards tasks across the mesh so no single node becomes a bottleneck. This page shows you how to register nodes, check total hive power, and distribute work across your network.
+
+## How the mesh works
+
+Each node in the mesh has three attributes: a unique node ID, a cluster ID that groups related nodes together, and a capacity value measured in teraflops (Tflops). When you register a node, `HiveMesh` adds it to a global map. `getGlobalPower()` sums all registered capacities to give you a live snapshot of total hive compute. `shardTask()` breaks a task across available nodes so the hive processes it in parallel.
+
+```mermaid
+flowchart LR
+    A[Your Code] -->|registerNode| B[HiveMesh Registry]
+    B --> C[Cluster Alpha\nnode-1, node-2]
+    B --> D[Cluster Beta\nnode-3]
+    A -->|shardTask| E[Task Sharding]
+    E --> C
+    E --> D
+    A -->|getGlobalPower| F[Total Tflops]
+```
+
+## Registering a node
+
+Call `HiveMesh.registerNode()` with a node ID, a cluster ID, and the node's capacity in Tflops. This is an async operation — await it to confirm registration before adding more nodes or sharding tasks.
+
+<ParamField path="nodeId" type="string" required>
+  A unique identifier for this node. Use a consistent naming scheme across your mesh (e.g., `"node-alpha-1"`).
+</ParamField>
+
+<ParamField path="clusterId" type="string" required>
+  The cluster this node belongs to. Nodes in the same cluster are treated as a group for task distribution.
+</ParamField>
+
+<ParamField path="capacity" type="number" required>
+  The node's compute capacity in teraflops (Tflops). Used to calculate global hive power and weight task distribution.
+</ParamField>
+
+```typescript register-node.ts
+import { HiveMesh } from './lib/hive-mesh-protocol';
+
+async function setupMesh() {
+  await HiveMesh.registerNode('node-alpha-1', 'cluster-alpha', 12);
+  console.log('Node registered: node-alpha-1');
+}
+
+setupMesh();
+```
+
+## Checking total hive power
+
+Call `HiveMesh.getGlobalPower()` at any time to get the sum of all registered node capacities. This is a synchronous method — no await required.
+
+```typescript global-power.ts
+import { HiveMesh } from './lib/hive-mesh-protocol';
+
+async function buildMesh() {
+  await HiveMesh.registerNode('node-alpha-1', 'cluster-alpha', 12);
+  await HiveMesh.registerNode('node-alpha-2', 'cluster-alpha', 8);
+  await HiveMesh.registerNode('node-beta-1', 'cluster-beta', 20);
+
+  const totalPower = HiveMesh.getGlobalPower();
+  console.log(`Total hive power: ${totalPower} Tflops`);
+  // Total hive power: 40 Tflops
+}
+
+buildMesh();
+```
+
+<Note>
+  `getGlobalPower()` returns the sum of capacities for all nodes currently registered in the session. Nodes are not persisted across process restarts — re-register your nodes on startup.
+</Note>
+
+## Distributing tasks with shardTask
+
+Call `HiveMesh.shardTask()` to distribute a task string across the mesh. The method is async and handles the work of splitting and routing the task to available nodes.
+
+```typescript shard-task.ts
+import { HiveMesh } from './lib/hive-mesh-protocol';
+
+async function runDistributedTask() {
+  await HiveMesh.registerNode('node-alpha-1', 'cluster-alpha', 12);
+  await HiveMesh.registerNode('node-alpha-2', 'cluster-alpha', 8);
+  await HiveMesh.registerNode('node-beta-1', 'cluster-beta', 20);
+
+  await HiveMesh.shardTask('abundance-scan: global-markets-q2');
+  console.log('Task sharded across mesh.');
+}
+
+runDistributedTask();
+```
+
+<Tip>
+  Pass descriptive task strings to `shardTask()` — they appear in node logs and make it easier to trace distributed work back to its origin.
+</Tip>
+
+## Building a small mesh: end-to-end example
+
+Here's a complete example that registers a two-cluster mesh, verifies total capacity, and shards a task.
+
+<Steps>
+  <Step title="Import HiveMesh">
+    ```typescript
+    import { HiveMesh } from './lib/hive-mesh-protocol';
+    ```
+  </Step>
+  <Step title="Register nodes across two clusters">
+    ```typescript register-all-nodes.ts
+    await HiveMesh.registerNode('node-alpha-1', 'cluster-alpha', 12);
+    await HiveMesh.registerNode('node-alpha-2', 'cluster-alpha', 8);
+    await HiveMesh.registerNode('node-beta-1',  'cluster-beta',  20);
+    await HiveMesh.registerNode('node-beta-2',  'cluster-beta',  16);
+    ```
+  </Step>
+  <Step title="Verify hive power">
+    ```typescript check-power.ts
+    const power = HiveMesh.getGlobalPower();
+    console.log(`Hive online. Total capacity: ${power} Tflops`);
+    // Hive online. Total capacity: 56 Tflops
+    ```
+  </Step>
+  <Step title="Shard a task across the mesh">
+    ```typescript distribute-task.ts
+    await HiveMesh.shardTask('signal-relay: process-incoming-batch-0042');
+    console.log('Task distributed successfully.');
+    ```
+  </Step>
+</Steps>
+
+**Full script:**
+
+```typescript mesh-setup.ts
+import { HiveMesh } from './lib/hive-mesh-protocol';
+
+async function launchMesh() {
+  // Register cluster-alpha
+  await HiveMesh.registerNode('node-alpha-1', 'cluster-alpha', 12);
+  await HiveMesh.registerNode('node-alpha-2', 'cluster-alpha', 8);
+
+  // Register cluster-beta
+  await HiveMesh.registerNode('node-beta-1', 'cluster-beta', 20);
+  await HiveMesh.registerNode('node-beta-2', 'cluster-beta', 16);
+
+  // Verify total capacity
+  const power = HiveMesh.getGlobalPower();
+  console.log(`Hive online. Total capacity: ${power} Tflops`);
+  // Hive online. Total capacity: 56 Tflops
+
+  // Distribute work
+  await HiveMesh.shardTask('signal-relay: process-incoming-batch-0042');
+  console.log('Task distributed successfully.');
+}
+
+launchMesh();
+```
+
+## Node capacity and clustering
+
+Capacity values are in teraflops and represent each node's relative compute contribution. There is no enforced minimum or maximum — choose values that reflect your hardware or simulate the ratios you want for load distribution.
+
+Clusters group nodes logically. Use cluster IDs to:
+
+- **Isolate workloads** — route specific task types to a dedicated cluster
+- **Reflect geography** — group nodes by physical location for latency-aware tasks
+- **Mirror redundancy zones** — run parallel clusters so one can absorb load if another degrades
+
+<Warning>
+  `HiveMesh` uses a static `Map` internally. All node registrations share the same global state within a process. If you run multiple independent hives in the same Node.js process, their node registries will merge. Use separate processes or reset state explicitly between test runs.
+</Warning>
+
+## Combining the mesh with the Hive-Mind
+
+After sharding a task, emit a Hive-Mind event so agents can react to the distributed result. This closes the loop between mesh compute and agent coordination.
+
+```typescript mesh-with-hivemind.ts
+import { HiveMesh } from './lib/hive-mesh-protocol';
+import { hiveMind } from './hive-mind';
+
+async function runMeshTask(taskData: string) {
+  await HiveMesh.shardTask(taskData);
+
+  const power = HiveMesh.getGlobalPower();
+  hiveMind.emit('signal_relayed', `task-complete | power: ${power} Tflops`);
+}
+
+hiveMind.on('signal_relayed', (summary: string) => {
+  console.log(`Mesh task completed: ${summary}`);
+});
+
+runMeshTask('abundance-scan: sector-7');
+// Mesh task completed: task-complete | power: 56 Tflops
+```

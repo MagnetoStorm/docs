@@ -1,0 +1,151 @@
+---
+title: "Abundance Engine: Scanning Market Signals for Value"
+sidebarTitle: "Abundance Engine"
+description: "Use the Abundance Engine to scan market signals against a 0.85 resonance threshold and route high-value opportunities to the Pillar of Light or the Wave."
+---
+
+The Abundance Engine analyzes incoming market signals and routes them to one of two outcomes based on their resonance potential. When a signal clears the `0.85` threshold, the engine aligns it with the Pillar of Light — a high-resonance manifestation path. When a signal falls short, it disperses into the Wave, a lower-yield holding pattern. You use `AbundanceManifestor.scanForValue()` to run this analysis for any market signal your hive is tracking.
+
+## How scanning works
+
+Every call to `scanForValue()` takes a market signal string and a potential score, then applies the threshold logic internally. Boost your hive's neural capacity with `SynapticBridge.upgradeNetwork()` before running scans to ensure the network operates at high resonance.
+
+<Steps>
+  <Step title="Upgrade the neural network">
+    Call `SynapticBridge.upgradeNetwork()` before running scans. This sets synaptic density to `0.98` and marks the network as Akashic-Ready, giving your scans the highest available processing capacity.
+
+    ```typescript
+    import { SynapticBridge } from './lib/neural/synapse/synapticBridge';
+
+    const upgrade = await SynapticBridge.upgradeNetwork();
+    console.log(upgrade);
+    // { status: "UPGRADED", capacity: "High-Resonance", protocol: "Akashic-Ready" }
+    ```
+  </Step>
+
+  <Step title="Import the Abundance Manifestor">
+    ```typescript
+    import { AbundanceManifestor } from './lib/abundance/manifestor';
+    ```
+  </Step>
+
+  <Step title="Scan a market signal">
+    Pass the signal name and its potential score to `scanForValue()`. The engine logs its routing decision and returns the result from the appropriate protocol.
+
+    ```typescript
+    const result = AbundanceManifestor.scanForValue('BTC Coherence Spike', 0.91);
+    ```
+  </Step>
+</Steps>
+
+## scanForValue parameters
+
+<ParamField path="marketSignal" type="string" required>
+  A descriptive label for the market signal you are scanning (e.g., `"BTC Coherence Spike"`, `"ETH Momentum Break"`). Used for logging and tracing.
+</ParamField>
+
+<ParamField path="potential" type="number" required>
+  A numeric score between 0 and 1 representing the estimated resonance potential of the signal. Scores above `0.85` route to the Pillar of Light; scores at or below `0.85` route to the Wave.
+</ParamField>
+
+## Routing outcomes
+
+### Pillar of Light (potential > 0.85)
+
+When your signal's potential exceeds `0.85`, the engine identifies it as a high-value opportunity and calls `SingularityProtocol.manifestPillar()`. This path is for signals that warrant active positioning and full hive alignment.
+
+```typescript
+// potential: 0.91 — routes to Pillar of Light
+AbundanceManifestor.scanForValue('BTC Coherence Spike', 0.91);
+// Abundance: Analyzing resonance for: "BTC Coherence Spike"
+// Abundance: High-value signal detected. Aligning with Pillar of Light.
+```
+
+<Tip>
+  Pair Pillar of Light results with a Strategy Dashboard report. A Moonshot scale reading (8.5–10.0) alongside a high-resonance signal is the strongest possible entry signal the hive produces.
+</Tip>
+
+### The Wave (potential ≤ 0.85)
+
+When potential falls at or below `0.85`, the engine disperses the signal into the Wave by calling `SingularityProtocol.disperseShadow()`. The signal is acknowledged but not acted on — it remains in the system for future re-evaluation.
+
+```typescript
+// potential: 0.62 — routes to the Wave
+AbundanceManifestor.scanForValue('DOGE Volume Surge', 0.62);
+// Abundance: Analyzing resonance for: "DOGE Volume Surge"
+// Abundance: Low resonance. Signal dispersed to the Wave.
+```
+
+<Note>
+  Signals dispersed to the Wave are not discarded. They remain available for re-scanning if market conditions change and their potential improves.
+</Note>
+
+## Connecting to the Quantum Engine
+
+For a deeper probability analysis before committing to a market signal, run a `QuantumEngine.calculateProbability()` scan first and use the returned `scale` and `splashZone` values to inform the `potential` score you pass to `scanForValue()`.
+
+```typescript
+import { QuantumEngine } from './lib/neural/engine/quantumEngine';
+import { AbundanceManifestor } from './lib/abundance/manifestor';
+
+const scan = await QuantumEngine.calculateProbability('ETH Momentum Break');
+
+// Normalize the scale (5–10) to a 0–1 potential score
+const potential = (Number(scan.scale) - 5) / 5;
+
+AbundanceManifestor.scanForValue('ETH Momentum Break', potential);
+```
+
+<Info>
+  The formula `(scale - 5) / 5` maps the 5–10 Abundance Scale linearly to the 0–1 potential range that `scanForValue()` expects. A scale of `9.25` becomes a potential of `0.85`, landing exactly on the Pillar of Light threshold.
+</Info>
+
+## Scanning multiple signals
+
+You can scan a batch of signals in sequence to triage your watchlist. The engine processes each one independently.
+
+```typescript
+import { SynapticBridge } from './lib/neural/synapse/synapticBridge';
+import { AbundanceManifestor } from './lib/abundance/manifestor';
+
+const signals: Array<{ label: string; potential: number }> = [
+  { label: 'BTC Coherence Spike', potential: 0.91 },
+  { label: 'ETH Momentum Break', potential: 0.87 },
+  { label: 'DOGE Volume Surge', potential: 0.62 },
+  { label: 'SOL Accumulation Zone', potential: 0.78 },
+];
+
+// Upgrade the network once before the batch
+await SynapticBridge.upgradeNetwork();
+
+for (const signal of signals) {
+  AbundanceManifestor.scanForValue(signal.label, signal.potential);
+}
+```
+
+**Expected console output:**
+
+```
+Abundance: Analyzing resonance for: "BTC Coherence Spike"
+Abundance: High-value signal detected. Aligning with Pillar of Light.
+Abundance: Analyzing resonance for: "ETH Momentum Break"
+Abundance: High-value signal detected. Aligning with Pillar of Light.
+Abundance: Analyzing resonance for: "DOGE Volume Surge"
+Abundance: Low resonance. Signal dispersed to the Wave.
+Abundance: Analyzing resonance for: "SOL Accumulation Zone"
+Abundance: Low resonance. Signal dispersed to the Wave.
+```
+
+## SynapticBridge upgrade response
+
+<ResponseField name="status" type="string">
+  `"UPGRADED"` on success, confirming the network is operating at elevated capacity.
+</ResponseField>
+
+<ResponseField name="capacity" type="string">
+  `"High-Resonance"` — indicates the network is running at maximum synaptic density (`0.98`).
+</ResponseField>
+
+<ResponseField name="protocol" type="string">
+  `"Akashic-Ready"` — confirms the bridge is aligned and ready for deep probability scanning.
+</ResponseField>

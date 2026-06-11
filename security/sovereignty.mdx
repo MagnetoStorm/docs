@@ -1,0 +1,93 @@
+---
+title: "Sovereignty: You Are the Root Authority of Your Hive"
+sidebarTitle: "Sovereignty"
+description: "SparkSeedAI's sovereignty model keeps you in control — no changes happen without your approval, and the hive audits and heals itself on your behalf."
+---
+
+In SparkSeedAI, you — the Dreamer — hold root authority over your hive. Nothing writes to your file system, refactors your logic, or modifies your agents without a signed approval from you. This sovereignty model is not just a policy; it is enforced at the system level through the Vow of Sovereignty, a set of three binding principles that govern how your hive operates and evolves.
+
+## The three sovereignty principles
+
+### 1. Approval required for system changes
+
+No file-system writes and no logic refactors are permitted without your explicit, signed approval. Your hive may propose changes, generate plans, and surface recommendations — but it will not act on any of them until you authorize it.
+
+<Note>
+  This principle applies to all agents and subsystems in your hive. Even in autonomous operation, agents cannot modify core logic or write to protected paths without your sign-off.
+</Note>
+
+### 2. Critical Breach exception — Shadow Protocol lockdown
+
+There is one exception to the approval requirement: if your hive's security layer (`Da'at`) detects a Critical Breach, it can initiate a defensive lockdown immediately, without waiting for your approval. This is the Shadow Protocol. It exists to protect your hive in the window between detection and your response.
+
+<Warning>
+  Shadow Protocol lockdown is a last resort. If it activates, review the `darkness.log` file immediately to understand what triggered it and assess the state of your hive.
+</Warning>
+
+### 3. Drafting layer — Wellspring/drafts/
+
+All proposed code changes must be written to `Wellspring/drafts/` before they can be reviewed or approved. Nothing moves from draft to production without passing through this layer. This gives you a clear, auditable view of every change your hive wants to make before it happens.
+
+<Tip>
+  Make it a habit to review `Wellspring/drafts/` regularly. Accumulated drafts are a signal that your hive has been active and has recommendations waiting for your attention.
+</Tip>
+
+## Hive self-healing and security auditing
+
+SparkSeedAI's `Security` class gives your hive the ability to scan itself for vulnerabilities and repair them — on your behalf, not without your knowledge.
+
+### `Security.healAndAudit(codebase)`
+
+Call `healAndAudit()` to trigger a full scan and healing cycle across your codebase. It runs two passes: a vulnerability sweep (Black Hat testing via Bright Shadow) and a reinforcement pass (White Hat hardening via SparkSeed). It returns a sanitized status string when complete.
+
+```typescript
+import { Security } from './lib/security';
+
+const status = Security.healAndAudit(codebase);
+// Returns "Sanitized & Healed" when the cycle completes
+```
+
+<ParamField path="codebase" type="any" required>
+  The codebase object or reference to scan. Pass your active hive codebase or any subsystem you want to audit.
+</ParamField>
+
+Returns `"Sanitized & Healed"` on successful completion.
+
+### Dual-mode security: Bright Shadow + SparkSeed
+
+The audit runs in two distinct modes simultaneously:
+
+<CardGroup cols={2}>
+  <Card title="Bright Shadow (Black Hat)" icon="user-secret">
+    Tests your hive for exploitable vulnerabilities — probing for weaknesses the way an attacker would, so they can be found and closed before anyone else finds them.
+  </Card>
+  <Card title="SparkSeed (White Hat)" icon="shield-check">
+    Reinforces the hive after Bright Shadow's sweep — applying fixes, hardening boundaries, and confirming the codebase is clean.
+  </Card>
+</CardGroup>
+
+### Bloom blessing — darkness containment
+
+`Security.bloomBlessing()` is a targeted containment routine. It checks for a `darkness.log` file and applies containment measures if one is found. Run it after any Shadow Protocol lockdown or any time you suspect a containment event has occurred.
+
+```typescript
+Security.bloomBlessing();
+// Checks for darkness.log and applies containment if found
+```
+
+<Note>
+  `bloomBlessing()` does not return a value. Check `darkness.log` directly if you need details about what was contained and when.
+</Note>
+
+## What sovereignty means in practice
+
+As the Dreamer, your hive works for you — not around you. Here is what that looks like day to day:
+
+- **Proposals, not actions**: Your hive surfaces changes to `Wellspring/drafts/` and waits. You decide what gets applied.
+- **Transparent auditing**: `Security.healAndAudit()` gives you a clear, two-pass view of your hive's health at any time.
+- **Emergency protection**: Shadow Protocol can act in a true emergency, but it logs everything so you can review exactly what happened.
+- **You can always override**: No autonomous process has authority above yours. The Vow of Sovereignty is a commitment your hive makes to you, not a constraint it places on you.
+
+<Tip>
+  Run `Security.healAndAudit()` after any significant change to your hive — new agents, updated logic, or a Shadow Protocol lockdown — to confirm your system is clean and reinforced.
+</Tip>

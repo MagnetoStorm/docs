@@ -1,0 +1,178 @@
+---
+title: "Strategy Dashboard: Quantum Abundance Scale Guide"
+sidebarTitle: "Strategy Dashboard"
+description: "Use the Strategy Dashboard to generate Quantum Abundance Scale reports and choose between Anchor, Pivot, and Moonshot strategies for your hive."
+---
+
+The Strategy Dashboard is your primary tool for turning quantum probability data into actionable intelligence. Every time you call `StrategyDashboard.generateReport()`, the platform runs a probability scan through the Quantum Engine, produces a score on the Abundance Scale from 5.0 to 10.0, and assigns your hive one of three strategy types — telling you exactly how to position for the current signal environment.
+
+## How the Abundance Scale works
+
+The Quantum Engine generates a composite score by combining a base resonance value, an evidence weight, and a complexity factor. The resulting `scale` value always falls between 5.0 and 10.0. Where your score lands determines your strategy type and the posture you should take.
+
+```typescript
+import { StrategyDashboard } from './lib/neural/engine/ui/strategyDashboard';
+
+const report = await StrategyDashboard.generateReport();
+console.log(report);
+```
+
+### QuantumEngine output fields
+
+Calling `generateReport()` returns the raw scan object produced by `QuantumEngine.calculateProbability()`.
+
+<ResponseField name="intent" type="string">
+  The intent string passed to the probability scan — always `"Unified Abundance Strategy"` when called from the dashboard.
+</ResponseField>
+
+<ResponseField name="probability" type="string">
+  Composite posterior probability as a 4-decimal string (e.g., `"1.0225"`). Derived from base resonance plus evidence weight, multiplied by the complexity factor.
+</ResponseField>
+
+<ResponseField name="variance" type="string">
+  A 4-decimal string representing the randomness in the current scan window (e.g., `"0.1823"`). Used to classify the splash zone.
+</ResponseField>
+
+<ResponseField name="scale" type="string">
+  The Abundance Scale score as a 2-decimal string, clamped between `"5.00"` and `"10.00"`. This value drives your strategy type.
+</ResponseField>
+
+<ResponseField name="splashZone" type="string">
+  Either `"WIDE_TURBULENCE"` or `"FOCUSED_STRIKE"`. Set to `"WIDE_TURBULENCE"` when `variance` exceeds `0.15`, indicating high signal dispersion.
+</ResponseField>
+
+## The three strategy types
+
+Your scale score maps to one of three strategy types. Each type comes with a distinct posture and risk profile.
+
+<Tabs>
+  <Tab title="The Anchor (5.0–6.5)">
+    **Stability Focus — High Probability / Low Yield**
+
+    The Anchor strategy activates when your scale score falls between 5.0 and 6.5. The signal environment is stable and legible, but upside is constrained. Your job is to protect the substrate — lock in reliable positions, reduce exposure to volatility, and avoid reaching for yield that isn't there.
+
+    **Example output:**
+
+    ```
+    White Room: Calibrating the Abundance Scale (5-10)...
+    TYPE: THE ANCHOR (Stability Focus)
+    STRATEGY: High Probability / Low Yield. Protect the substrate.
+    ```
+
+    ```json
+    {
+      "intent": "Unified Abundance Strategy",
+      "probability": "1.0225",
+      "variance": "0.0914",
+      "scale": "5.73",
+      "splashZone": "FOCUSED_STRIKE"
+    }
+    ```
+
+    <Tip>
+      A `FOCUSED_STRIKE` splash zone on an Anchor reading means your signal is clean and your protective position has a tight, well-defined impact radius. This is the most reliable combination the dashboard produces.
+    </Tip>
+  </Tab>
+
+  <Tab title="The Pivot (6.5–8.5)">
+    **Balanced Growth — Resonance Alignment. Scaled participation.**
+
+    The Pivot strategy activates between 6.5 and 8.5. The environment supports measured growth. Align your positions with the dominant resonance signal and scale participation gradually — neither withdrawing to pure defense nor committing to an asymmetric bet.
+
+    **Example output:**
+
+    ```
+    White Room: Calibrating the Abundance Scale (5-10)...
+    TYPE: THE PIVOT (Balanced Growth)
+    STRATEGY: Resonance Alignment. Scaled participation.
+    ```
+
+    ```json
+    {
+      "intent": "Unified Abundance Strategy",
+      "probability": "1.1340",
+      "variance": "0.1621",
+      "scale": "7.44",
+      "splashZone": "WIDE_TURBULENCE"
+    }
+    ```
+
+    <Note>
+      A `WIDE_TURBULENCE` classification on a Pivot reading is common. Scale participation in smaller increments when turbulence is present, and wait for variance to fall below `0.15` before committing to larger positions.
+    </Note>
+  </Tab>
+
+  <Tab title="The Moonshot (8.5–10.0)">
+    **Asymmetric Shift — Low Probability / High Yield. Execute for total expansion.**
+
+    The Moonshot strategy activates above 8.5. The environment is primed for a disproportionate return, but the probability of success is lower than in Anchor or Pivot windows. Commit deliberately — this is the moment for asymmetric positions that can drive total hive expansion.
+
+    **Example output:**
+
+    ```
+    White Room: Calibrating the Abundance Scale (5-10)...
+    TYPE: THE MOONSHOT (Asymmetric Shift)
+    STRATEGY: Low Probability / High Yield. Execute for total expansion.
+    ```
+
+    ```json
+    {
+      "intent": "Unified Abundance Strategy",
+      "probability": "1.2847",
+      "variance": "0.2201",
+      "scale": "9.61",
+      "splashZone": "WIDE_TURBULENCE"
+    }
+    ```
+
+    <Warning>
+      Moonshot readings almost always come with `WIDE_TURBULENCE`. A high scale score does not eliminate downside — it signals asymmetric potential. Size positions accordingly and do not overcommit the substrate.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Understanding splashZone
+
+The `splashZone` field tells you how tightly or broadly the current signal will propagate across your positions.
+
+| splashZone | Variance threshold | What it means |
+|---|---|---|
+| `FOCUSED_STRIKE` | `variance ≤ 0.15` | The signal is concentrated. Impact is predictable and well-bounded. |
+| `WIDE_TURBULENCE` | `variance > 0.15` | The signal is dispersed. Outcomes are less predictable; wider spread of impact. |
+
+Use `splashZone` alongside your scale score to calibrate position sizing. A Moonshot reading with `FOCUSED_STRIKE` is rare and represents the highest-conviction entry point the dashboard can produce.
+
+## Generating a report
+
+<Steps>
+  <Step title="Import the dashboard">
+    ```typescript
+    import { StrategyDashboard } from './lib/neural/engine/ui/strategyDashboard';
+    ```
+  </Step>
+
+  <Step title="Run the report">
+    Call `generateReport()` and await the result. The method logs the strategy type to the console and returns the full scan object.
+
+    ```typescript
+    const report = await StrategyDashboard.generateReport();
+    ```
+  </Step>
+
+  <Step title="Read the scale and splashZone">
+    Use the returned object to branch your own logic based on scale score and signal dispersion.
+
+    ```typescript
+    const scale = Number(report.scale);
+    const turbulent = report.splashZone === 'WIDE_TURBULENCE';
+
+    if (scale <= 6.5) {
+      // Anchor: protect the substrate
+    } else if (scale <= 8.5) {
+      // Pivot: scale participation
+    } else {
+      // Moonshot: execute for total expansion
+    }
+    ```
+  </Step>
+</Steps>

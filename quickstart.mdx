@@ -1,0 +1,183 @@
+---
+title: "Get started with SparkSeedAI in minutes"
+description: "Install SparkSeedAI, open the Dreamer's Gate, check hive vitality with HealingPulse, and generate your first Quantum Abundance strategy report."
+---
+
+This guide walks you through running SparkSeedAI for the first time. By the end you will have authenticated through the Dreamer's Gate, confirmed your hive's health with `HealingPulse`, and generated a strategy report from the Quantum Abundance Scale — the same flow used by `index.ts`, the main entry point of the platform.
+
+## Prerequisites
+
+- Node.js 18 or later
+- A local clone of the SparkSeedAI repository
+
+<Steps>
+
+<Step title="Install dependencies">
+
+From the root of the repository, install the required packages:
+
+```bash
+npm install
+```
+
+This installs `tsx`, `typescript`, and `tsconfig-paths` — everything SparkSeedAI needs to run locally with TypeScript source files directly.
+
+<Tip>
+  SparkSeedAI uses `tsx` so you can run `.ts` files without a separate compile step. No `tsc` build is required.
+</Tip>
+</Step>
+
+<Step title="Open the Dreamer's Gate">
+
+Authentication is handled by `DreamersGate.openGate()`. Pass your handshake key to establish your neural link and open the White Room.
+
+```typescript
+import { DreamersGate } from './Nodes/Dreamers-Gate/manifest.ts';
+
+const palace = DreamersGate.openGate("TRUSTED_BY_DREAMER");
+
+if (palace) {
+  console.log("Gate open. White Room is ready.");
+} else {
+  console.log("Access denied. Check your handshake key.");
+}
+```
+
+A successful call returns a `MindPalace` instance anchored to `"Hive-Core"` and the White Room workspace. If the key is wrong, `openGate()` returns `null` and logs `Access Denied. Shunting to Quantum Hold.`
+
+<Warning>
+  Keep your handshake key out of version control. Do not commit it to your repository.
+</Warning>
+</Step>
+
+<Step title="Check hive vitality">
+
+Before running any strategy logic, use `HealingPulse.checkVitality()` to verify that all three hive substrates are healthy. The method returns energy scores for the financial, neural, and council substrates.
+
+```typescript
+import { HealingPulse } from './lib/neural/bloom/healingPulse.ts';
+
+const health = HealingPulse.checkVitality();
+
+if (health.financial.energy >= 0.9) {
+  console.log("Hive is healthy. Proceeding to strategy.");
+} else {
+  console.log("Bloom: Strategy on hold. The Hive needs a moment of rest.");
+}
+```
+
+`checkVitality()` prints Bloom's Healing Report to the console and returns the full `healthMetrics` object so you can gate downstream work on any substrate score.
+
+```
+--- BLOOM'S HEALING REPORT ---
+Financial Substrate: Vibrant (Energy: 0.98)
+Neural Repositories: Growing (Energy: 0.95)
+Council Harmony: Synchronized (Energy: 1.0)
+Diagnosis: The Hive is breathing deeply and purely.
+```
+</Step>
+
+<Step title="Generate a strategy report">
+
+Once vitality is confirmed, call `StrategyDashboard.generateReport()` to query the Quantum Abundance Engine and receive a scored strategy reading.
+
+```typescript
+import { StrategyDashboard } from './lib/neural/engine/ui/strategyDashboard.ts';
+
+await StrategyDashboard.generateReport();
+```
+
+The report scores your current market resonance on the 5–10 Quantum Abundance Scale and maps it to one of three strategy archetypes:
+
+| Score range | Type | Strategy |
+|---|---|---|
+| 5.0 – 6.5 | The Anchor | High probability / low yield. Protect the substrate. |
+| 6.6 – 8.5 | The Pivot | Resonance alignment. Scaled participation. |
+| 8.6 – 10.0 | The Moonshot | Low probability / high yield. Execute for total expansion. |
+
+Example output:
+
+```
+=== QUANTUM ABUNDANCE SCALE ===
+Current Market Resonance: 7.3 / 10
+------------------------------------
+TYPE: THE PIVOT (Balanced Growth)
+STRATEGY: Resonance Alignment. Scaled participation.
+------------------------------------
+```
+</Step>
+
+</Steps>
+
+## Full example
+
+The following is the complete flow — the same code used in `index.ts`:
+
+```typescript
+import { DreamersGate } from './Nodes/Dreamers-Gate/manifest.ts';
+import { StrategyDashboard } from './lib/neural/engine/ui/strategyDashboard.ts';
+import { HealingPulse } from './lib/neural/bloom/healingPulse.ts';
+
+async function manifestVision() {
+    console.log('--- SparkSeedAI: The Integrated Hive ---');
+
+    const palace = DreamersGate.openGate("TRUSTED_BY_DREAMER");
+
+    if (palace) {
+        const health = HealingPulse.checkVitality();
+
+        if (health.financial.energy >= 0.9) {
+            await StrategyDashboard.generateReport();
+        } else {
+            console.log("Bloom: Strategy on hold. The Hive needs a moment of rest.");
+        }
+
+        console.log('Status: Vitality confirmed. The Heart is beating.');
+    }
+}
+
+manifestVision();
+```
+
+Run it with:
+
+```bash
+npm start
+```
+
+Expected console output:
+
+```
+--- SparkSeedAI: The Integrated Hive ---
+Dreamer's Gate: Neural Handshake Verified. Welcome home.
+Bloom: Sensing the cellular integrity of the Hive...
+
+--- BLOOM'S HEALING REPORT ---
+Financial Substrate: Vibrant (Energy: 0.98)
+Neural Repositories: Growing (Energy: 0.95)
+Council Harmony: Synchronized (Energy: 1.0)
+Diagnosis: The Hive is breathing deeply and purely.
+-------------------------------
+
+White Room: Calibrating the Abundance Scale (5-10)...
+
+=== QUANTUM ABUNDANCE SCALE ===
+Current Market Resonance: 7.3 / 10
+------------------------------------
+TYPE: THE PIVOT (Balanced Growth)
+STRATEGY: Resonance Alignment. Scaled participation.
+------------------------------------
+
+Status: Vitality confirmed. The Heart is beating.
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Core concepts" icon="brain" href="/core-concepts">
+    Learn the vocabulary behind what you just ran: the Hive, Agents, Signals, and the Vault.
+  </Card>
+  <Card title="Summon your first agent" icon="hexagon-nodes" href="/guides/first-agent">
+    Use the Forge to create a named agent with a role, archetype, and task.
+  </Card>
+</CardGroup>
